@@ -1,0 +1,42 @@
+---
+title: "Stage 1: Overview"
+author: "Ethan Sager"
+date: today
+date-format: long
+number-sections: true
+fig-cap-location: top
+format: 
+  pdf:
+    fig-width: 5
+    fig-height: 3
+    include-in-header:
+      text: |
+        \usepackage{booktabs}
+        \usepackage{multirow}
+        \usepackage{siunitx}
+        \sisetup{table-align-text-post=false}
+        \sisetup{parse-numbers=false}
+        \newcolumntype{C}[1]{>{\centering\arraybackslash}b{#1}}
+        \usepackage{setspace}
+        \onehalfspacing
+bibliography: ppol6821.bib
+---
+
+## Introduction
+
+This project explores and tests the use of methods developed by @huang_using_2021 to cluster and predict building quality upgrades from high-resolution satellite imagery using Mask R-CNN models in Siya County, Kenya. We extend the idea by testing two new models and focusing on roof material where the original authors focused on building extent. The two models we will test are the Segment Anything Model (SAM) developed by Meta AI [@kirillov_segment_2023] and the Yolov11 model [@khanam_yolov11_2024]. Both models have been released after 2021 and have shown promise in object detection and segmentation tasks. 
+
+## Literature Review
+
+We know from early work that satellite data can be used to monitor economic development by using nighttime luminosity [@henderson_measuring_2012; @regan_illuminating_2023]. However, a major stumbling block of the nightlights approach for impact evaluation in the near term is two-fold. First data is released with a lag, and second, night light data struggles to predict poverty in less developed and rural areas, mostly due to the absence of any night light. Some work has been done to address this issue, but it is limited in its success, especially in disentangling the effects of different interventions. This issue hinders the usefulness of nightlights for studying the very target of many international development programs, people living in rural and underdeveloped areas. Furthermore, the blooming of nightlights leads to a limited spatial granularity, especially pre-2014 DMSP satellites, which prevents it from being used to evaluate programs where treatment is spatially granular, such as villages near one another [@regan_illuminating_2023]. Additional work has attempted to integrate both nighttime and daytime imagery, such as @yeh_using_2020 and @aiken_machine_2022, which are promising and more accurate than pure night-light-based approaches, it is restricted by the ability to exclude features that may be directly impacted by the intervention [@huang_using_2021].
+
+
+@huang_using_2021 proposed an alternative approach using a Mask R-CNN model to measure the housing quality upgrading, specifically through roof material and building extents. Measuring roof material is not particularly novel, with work done on this in Nairobi, Kenya [@marx_there_2019]. However, we know that housing accounts for a large portion of the household expenditure and, therefore, a decent proxy for household wealth. A fact further strengthened in rural areas such as the one we hope to study in Malawi, as housing stock accounts for an even larger share of household expenditure. In this study, we will further this approach by comparing the accuracy of this model to that of two other models focusing on the quality upgrading of roofing material (Thatched, Tin, etc.), differing from @huang_using_2021 emphasis on building footprint changes pre/post-intervention. The reason for testing new models is that the Mask R-CNN model used is computationally intensive and requires a large amount of data to train something that can be problematic in the impact evalution space. The new models are both more efficient models that can be trained with less data, and in the case of SAM can be used without pretraining. Additionally, by extending the analysis to Malawi where large scale cash transfer programs have been implemented and most households report making investments in housing stock. We can test the generalizability of the approach and the best model to use for this specific task. 
+
+## Data
+
+@huang_using_2021 have been kind enough to place the entire codebase for their project on GitHub which can be found here: https://github.com/luna983/beyond-nightlight. There are three sources of data within the repository. The first is labelled data on roof type from Codalab I have attached a flatted csv file from the first grid from the geoJSON, but note that this is the bounding box mask with the geotiff also being included here: https://tinyurl.com/2hpfkwmu. Second is static Google Maps from the Maps API and third is custom labelled data that the authors created on Supervisely. I have not yet downloaded this data. The main limitation of this data is the resolution of the satellite imagery. When trying to transfer this work to new models which have mostly been trained to predict objects within close-up more high-resolution imagery our models may struggle to generalize at a lower resolution. 
+
+## Conclusion
+
+In conclusion, this project aims to build upon the work of @huang_using_2021 by exploring the use of models released after 2021, SAM and Yolov11, to predict housing quality upgrades from satellite imagery. By focusing on novel models we aim to test the generalizability of these methods in a new context and assess the computational efficiency of the models.
