@@ -9,6 +9,54 @@ pacman::p_load(data.table, broom, ggplot2, tidyverse)
 
 set.seed(81198)
 
+# 1.1
+
+# In Balloon Universe there are two potential worlds, both of which are equally likely, so
+# Prob(World A)= 0.5 = Prob(World B). In both World A and World B, there are only two balloon
+# colors–RED and BLUE. The difference is that in
+# ● World A: 10% of balloons are red
+# ● World B: 20% of balloons are red
+
+# Solve for prop in sample
+prop <- 1 / 5 # 20%
+
+# Now we can test our H0: We are in World A (p = 0.1) vs H1: We are in World B (p = 0.2).
+# The interesting part is that our E[X] = np = 5*0.1 = 0.5 which would be impossible to observe.
+
+n <- 5
+p0 <- 0.1
+pmf <- dbinom(0:n, size = n, prob = p0)
+
+cdf <- sapply(0:n, function(k) choose(n, k) * p0^k * (1 - p0)^(n - k))
+upper_tail <- rev(cumsum(rev(pmf))) # P(X >= k)
+data.frame(k = 0:n, pmf = pmf, cdf = cdf, upper_tail = upper_tail)
+
+
+
+# You now take a sample size of 5 balloons and you observe that one of them is RED.
+# 1. Starting with the frequentist approach, suppose your null hypothesis, Ho is that you are
+# living in World A. (10 points)
+# a. Construct the distribution of RED balloons given a sample of 5 balloons
+# b. Construct the critical values of your sample mean that will lead you to reject the
+# null hypothesis at the 95% level of significance.
+# c. Given your specific sample, do you reject the null hypothesis?
+# d. Repeat (a) and (b) using computer code, instead of an analytical solution.
+# 2. Now suppose your null hypothesis is that you are living in World B.
+# a. Repeat (a) to (d) (10 points)
+# Now suppose that you follow a Bayesian approach instead
+# 3. Using a Bayesian approach, compute the posterior probability of World A and World B,
+# given a sample of 5 balloons and the observation that one of them is RED. (10 points)
+# Finally, examine the problem from the perspective of Neyman-Pearson.
+# 4. Now suppose that your null hypothesis, Ho is that you are living in World A. Consider the
+# approach of Neyman-Pearson. Given a sample size of 5 balloons and the observation
+# that exactly one of them is RED (20 points)
+# a. Compute the Type-1 error for critical values that lead you to reject the null
+# hypothesis at the 95% significance level.
+# b. Compute the Type-2 error for the same critical values.
+# c. What is the power of your test?
+# d. Repeat exactly the same exercises (a) to (c) for a sample size of 10, 20 and
+# 2000 to construct the following table (your computer code will help!):
+
 
 # Here are your random numbers: 32 Timestamp: 2025-09-06 23:26:36 UTC
 
@@ -27,9 +75,8 @@ freqs <- lapply(1:10000, function(x) coin_flips(32))
 # Bind the list so we can graph
 freqs <- as.data.frame(do.call(rbind, freqs))
 
-
-# a. Construct the distribution of heads for N flips of the fair coin across 10,000 simulated trials of the same study when
-# H0 is true.
+# a. Construct the distribution of heads for N flips of the fair coin across 10,000 simulated trials
+# of the same study when H0 is true.
 
 ggplot(data = as.data.frame(freqs), aes(x = V1)) +
   geom_bar(fill = "darkgrey", color = "white") +
@@ -39,8 +86,8 @@ ggplot(data = as.data.frame(freqs), aes(x = V1)) +
   ) +
   theme_minimal()
 
-# b. Construct the critical values of the sample mean that would lead you to reject that null hypothesis at the 95% level of
-# significance
+# b. Construct the critical values of the sample mean that would lead you to reject that null hypothesis
+# at the 95% level of significance
 
 mean_freq <- mean(freqs$V1)
 sd_freq <- sd(freqs$V1)
@@ -169,9 +216,72 @@ ggplot(data = as.data.frame(months), aes(x = claims)) +
 
 # b. Calculate the critical values and the rejection region for your hypothesis test.  What is the p-value for your null
 # hypothesis? (Remember that you can use your code and don’t need to solve this analytically!)  c. Do you reject the null
-# hypothesis?  3. August 2023 has now closed, and 10 claims have been filed. Your boss is furious and is considering hiring
+# hypothesis?
+
+
+
+# 3. August 2023 has now closed, and 10 claims have been filed. Your boss is furious and is considering hiring
 # private investigators to determine if any of the claims are fraudulent.  He asks you for your opinion. What tests do you
 # run and what do you advise him? He lets you know that: (10 points) a. If you determine the claims are fraudulent, and the
 # private investigator (who always uncovers the truth) determines they aren’t, you will be fired b. If you determine the
 # claims are not fraudulent, and there are again 10 claims or more filed next month, you will lose your job then 4. Write a
 # short paragraph explaining your methods and results for both questions to your boss in plain language (10 points)
+
+
+# Problem 2: The Value of Statistical Evidence
+# 2.1 Discussing the value of statistical evidence.
+# A research study reports that an educational intervention increased test scores by 0.75 standard
+# deviations (about 6 GRE points), with a p-value of 0.01. (20 points in total, 4 points for each
+# question)
+
+# 1. What do you think is the probability that the intervention actually increases test scores
+# (at all)?
+estimate <- 0.75
+pval <- 0.01
+
+# implied z for two-sided p
+z <- qnorm(1 - pval / 2)
+se <- estimate / z
+
+library(stats)
+
+norm_tail <- function(mu, sd, threshold) {
+  1 - pnorm((threshold - mu) / sd)
+}
+
+# Likelihood approx: Normal(estimate, se^2)
+lik_mu <- estimate
+lik_sd <- se
+
+cat(sprintf("Implied SE = %.5f (z = %.5f)\n\n", se, z))
+
+
+cat("Flat prior (approx):\n")
+post_mu_flat <- lik_mu
+post_sd_flat <- lik_sd
+cat(sprintf(" posterior mean = %.4f, sd = %.4f\n", post_mu_flat, post_sd_flat))
+cat(sprintf(" P(theta > 0) = %.4f\n", norm_tail(post_mu_flat, post_sd_flat, 0)))
+
+# 2. What do you think is the probability that the intervention actually increased test scores by 0.75 SDs?
+
+
+# 3. Based on these statistics and your answers, what should a reader take away from the
+# publication of this study?
+
+# Feel free to say some version of “it depends”, but be clear about what it depends on. (As in
+# the lecture, the quality of the data collection or the rigor of the study design and analysis
+# cannot be called into question.)
+
+
+# 4. Does your answer change if it is revealed that the intervention is described as follows:
+# “Students were instructed to close their eyes and imagine themselves succeeding at the
+# test for two minutes before beginning the test. Simultaneously, and unbeknownst to
+# them, a research assistant in another room with access to the answer key mentally
+# concentrated on the target student and chanted the answers in the correct order during
+# the focus period.” Describe how and why you would revise your answers to (1), if you
+# would.
+
+# In general, this course will center around the idea of “repeated sampling from a (known or
+# hypothesized) infinite population” to demonstrate a range of statistical results. However, in
+# reality, we are typically only able to observe one sample from an unknown population when
+# making statistical inferences.

@@ -1,0 +1,637 @@
+---
+title: "Problem Set 2 (PPOL5102)"
+author: "Ethan Sager"
+date: "`r Sys.Date()`"
+format: 
+    html:
+        toc: true
+        toc-depth: 3
+        toc-location: left
+        code-fold: true
+---
+
+```{r setup, include=FALSE}
+# Set up environment and packages
+if (!require("pacman")) {
+    install.packages("pacman")
+}
+
+pacman::p_load(
+    data.table,
+    broom,
+    ggplot2,
+    tidyverse,
+    knitr,
+    haven,
+    kableExtra,
+    moments,
+    DiagrammeR
+)
+
+knitr::opts_chunk$set(echo = TRUE)
+
+set.seed(787939591)
+
+```
+
+## Problem 0: Regression Tools in Stata or R
+
+```{r}
+# Load the data
+data <- read_dta("dat/regression-tools.dta")
+
+m1 <- lm(y ~ x, data = data)
+
+# Summarize the model with broom and display with kable
+broom::tidy(m1, conf.int = TRUE) %>%
+    kable(digits = 4, caption = "Regression coefficients (broom::tidy)") %>%
+    kable_styling(
+        bootstrap_options = c("striped", "hover", "condensed", "responsive")
+    )
+
+```
+
+```{r}
+data <- data %>%
+    mutate(
+        y_hat_comp = m1$coefficients[1] + m1$coefficients[2] * x,
+        residuals = y - y_hat_comp
+    )
+
+data2 <- data %>%
+    mutate(
+        residuals_sq = residuals^2,
+        residuals_se = sqrt((residuals_sq) / (nrow(data) - 2))
+    )
+
+
+```
+
+```{r}
+derived_stats <- data %>%
+    mutate(
+        y_hat = predict(m1),
+        resid_mod = m1$residuals,
+        resid_sq = resid_mod^2
+    )
+
+derived_stats %>%
+    ggplot(aes(x = y_hat, y = y_hat_comp)) +
+    geom_point() +
+    geom_abline(slope = 1, intercept = 0, color = "red") +
+    labs(
+        title = "Predicted Values Comparison",
+        x = "Predicted Values from lm()",
+        y = "Manually Calculated Predicted Values"
+    ) +
+    theme_minimal()
+
+# Check 1: Verify that their differences are (approximately) zero
+diffs <- derived_stats$y_hat - derived_stats$y_hat_comp
+if (all(abs(diffs) < 1e-8)) {
+    message("✅ Differences between predicted values are approximately zero.")
+} else {
+    message("❌ Differences between predicted values are not zero.")
+}
+
+
+```
+
+From the graph above, we can see that the predicted values from the lm() function and our manual calculations are identical, as all points lie on the red line (which represents perfect agreement). This confirms that our manual calculations of the predicted values are correct. We can also use simple math to confirm this see the code for those tests.
+
+```{r}
+
+# Finally, graph the underlying data. Illustrate the regression predictions in the plot.
+# Write a two-sentence description of the regression result in the context of the
+# plotted data.
+
+derived_stats %>%
+    ggplot(aes(x = x, y = y)) +
+    geom_point() +
+    geom_line(aes(y = y_hat), color = "blue") +
+    labs(
+        title = "Regression Predictions",
+        x = "Independent Variable (x)",
+        y = "Dependent Variable (y)"
+    ) +
+    theme_minimal()
+
+
+```
+
+ Clearly we can see one of the main issues with regression analysis when we fit a model assuming a relationship but then not visually inspect that relationship we can see misrepresent the truth. The regression line of course does not fit the data well. Even though on paper it seemed like there was a realtionship between x and y this was do to the fact that the data has clumping that drives the data upwards specifically on the top of the E in FAKE and the middle of the A and K. 
+
+# Problem 1: The CLT and T 
+
+1. (30 points) Create a function in R or a program in STATA that will demonstrate the emergence of the T distribution in the following way. It should take one parameter for the sample size, N.
+```{r}
+# Function to simulate T-distribution
+sim_t <- function(N, num_simulations = 10000) {
+    t_stats <- numeric(num_simulations)
+    for (i in 1:num_simulations) {
+        sample <- rnorm(N)
+        sample_mean <- mean(sample)
+        sample_sd <- sd(sample)
+        t_stats[i] <- (sample_mean - 0) / (sample_sd / sqrt(N))
+    }
+    return(t_stats)
+}
+```
+
+a. Generate one sample of N=3 observations with one characteristic (variable) outcome, which is drawn independently from a standard normal distribution. Store the sample mean and sample standard deviation (of outcome) according to the usual formulae. Generate the T-statistic for this sample, which is the sample mean minus the population mean (which is 0) divided by the sample standard deviation divided by the square root of N. Store this T-statistic in a variable.
+
+```{r}
+sample <- rnorm(3)
+sample_mean <- mean(sample)
+sample_sd <- sd(sample)
+```
+
+b. Repeat this process 10,000 times and collect the mean and sample standard
+deviation for each repetition. Calculate the T-statistic for each sample. Plot the
+probability density function of the T-statistics (also called the T-Distribution). What is the mean of the “T” distribution? What is its variance and standard deviation? Its skewness?
+```{r}
+t_stats <- sim_t(3)
+
+# Print out the table of decrips
+t_stats_summary <- data.frame(
+    Mean = mean(t_stats),
+    Variance = var(t_stats),
+    Std_Dev = sd(t_stats),
+    Skewness = skewness(t_stats)
+)
+
+t_stats_summary %>%
+    kable(caption = "Summary Statistics for T-Distribution with N=3") %>%
+    kable_styling(
+        bootstrap_options = c("striped", "hover", "condensed", "responsive")
+    )
+```
+
+c. Do the same for N=5, 10, 30, 100, 1000. Plot the 6 resulting sample distributions, or probability density functions (PDFs), of the T-statistics – one for each N – on a single graph.
+
+```{r}
+# Sample sizes to test
+sample_sizes <- c(3, 5, 10, 30, 100, 1000)
+# Store results in a list
+t_stats_list <- list()
+for (N in sample_sizes) {
+    t_stats_list[[as.character(N)]] <- sim_t(N)
+}
+# Plotting all T-distributions on a single graph
+t_stats_df <- do.call(
+    rbind,
+    lapply(names(t_stats_list), function(N) {
+        data.frame(t_stat = t_stats_list[[N]], N = as.factor(N))
+    })
+)
+
+t_stats_summary <- data.frame(
+    Mean = sapply(t_stats_list, mean),
+    Variance = sapply(t_stats_list, var),
+    Std_Dev = sapply(t_stats_list, sd),
+    Skewness = sapply(t_stats_list, skewness)
+)
+
+t_stats_summary %>%
+    kable(
+        caption = "Summary Statistics for T-Distribution with Varying Sample Sizes"
+    ) %>%
+    kable_styling(
+        bootstrap_options = c("striped", "hover", "condensed", "responsive")
+    )
+
+ggplot(t_stats_df, aes(x = t_stat, color = N)) +
+    geom_density() +
+    labs(
+        title = "T-Distributions for Different Sample Sizes",
+        x = "T-Statistic",
+        y = "Density"
+    ) +
+    theme_minimal() +
+    scale_color_manual(
+        values = c("red", "blue", "green", "purple", "orange", "brown")
+    ) +
+    theme(legend.title = element_blank())
+```
+
+d. Repeat (c), drawing each observation independently from a uniform distribution on [0,1] instead of a standard normal.
+```{r}
+# Function to simulate T-distribution for uniform distribution
+sim_t_uniform <- function(N, num_simulations = 10000) {
+    t_stats <- numeric(num_simulations)
+    for (i in 1:num_simulations) {
+        sample <- runif(N)
+        sample_mean <- mean(sample)
+        sample_sd <- sd(sample)
+        t_stats[i] <- (sample_mean - 0.5) / (sample_sd / sqrt(N))
+    }
+    return(t_stats)
+}
+# Sample sizes to test
+sample_sizes <- c(3, 5, 10, 30, 100, 1000)
+
+# Store results in a list
+t_stats_uniform_list <- list()
+for (N in sample_sizes) {
+    t_stats_uniform_list[[as.character(N)]] <- sim_t_uniform(N)
+}
+# Plotting all T-distributions on a single graph
+t_stats_uniform_df <- do.call(
+    rbind,
+    lapply(names(t_stats_uniform_list), function(N) {
+        data.frame(t_stat = t_stats_uniform_list[[N]], N = as.factor(N))
+    })
+)
+
+ggplot(t_stats_uniform_df, aes(x = t_stat, color = N)) +
+    geom_density() +
+    labs(
+        title = "T-Distributions for Uniform Distribution with Different Sample Sizes",
+        x = "T-Statistic",
+        y = "Density"
+    ) +
+    theme_minimal() +
+    scale_color_manual(
+        values = c("red", "blue", "green", "purple", "orange", "brown")
+    ) +
+    theme(legend.title = element_blank())
+```
+
+e. Do the same, drawing each observation independently from a distribution where outcome = 0.45 with probability 0.8 and outcome = 0.538 with probability 0.19 and outcome = 15 with probability 0.01. 
+```{r}  
+# Function to simulate T-distribution for custom distribution
+sim_t_custom <- function(N, num_simulations = 10000) {
+    t_stats <- numeric(num_simulations)
+    for (i in 1:num_simulations) {
+        draw <- sample(
+            c(0.45, 0.538, 15),
+            size = N,
+            replace = TRUE,
+            prob = c(0.8, 0.19, 0.01)
+        )
+        sample_mean <- mean(draw)
+        sample_sd <- sd(draw)
+
+        t_stats[i] <- if (sample_sd > 0) {
+            (sample_mean - sum(c(0.45, 0.538, 15) * c(0.8, 0.19, 0.01))) /
+                (sample_sd / sqrt(N))
+        } else {
+            NA
+        }
+    }
+    return(na.omit(t_stats))
+}
+
+# Sample sizes to test
+sample_sizes <- c(3, 5, 10, 30, 100, 1000)
+
+# Store results in a list
+t_stats_custom_list <- list()
+for (N in sample_sizes) {
+    t_stats_custom_list[[as.character(N)]] <- sim_t_custom(N)
+}
+
+# Plotting all T-distributions on a single graph
+t_stats_custom_df <- do.call(
+    rbind,
+    lapply(names(t_stats_custom_list), function(N) {
+        data.frame(t_stat = t_stats_custom_list[[N]], N = as.factor(N))
+    })
+)
+
+ggplot(t_stats_custom_df, aes(x = t_stat, color = N)) +
+    geom_density() +
+    labs(
+        title = "T-Distributions for Custom Distribution with Different Sample Sizes",
+        x = "T-Statistic",
+        y = "Density"
+    ) +
+    theme_minimal() +
+    scale_color_manual(
+        values = c("red", "blue", "green", "purple", "orange", "brown")
+    ) +
+    theme(legend.title = element_blank())
+```
+
+f. Complete the following table for each of the distributions in (a), (c), (d), and (e); then compare and contrast your results. What happens to the means and variances as N increases?
+
+As one would expect, as N increases, the mean of the T-distribution approaches 0 for all distributions, and the variance decreases. The standard deviation also decreases as N increases. The skewness tends to decrease as well, especially for the normal distribution, which becomes more symmetric as N increases. For the uniform and custom distributions, the skewness may not decrease as much due to their inherent asymmetry, but it still tends to decrease with larger sample sizes. One key thing to note is given the loop sided nature of the custom distribution we had to omit the cases where the sample standard deviation was zero to avoid division by zero errors in the T-statistic calculation. This is reflected in the summary statistics for the custom distribution. The custom also tends to have more variablity in the T-statistics due to the presence of the extreme value (15) with a small probability, which can lead to larger sample standard deviations and thus more variability in the T-statistics. 
+
+```{r}
+# Create a summary table for all distributions and sample sizes
+summary_table <- data.frame(
+    Distribution = rep(
+        c("Normal", "Uniform", "Custom"),
+        each = length(sample_sizes)
+    ),
+    Sample_Size = rep(sample_sizes, times = 3),
+    Mean = c(
+        sapply(t_stats_list, function(x) mean(x, na.rm = TRUE)),
+        sapply(t_stats_uniform_list, function(x) mean(x, na.rm = TRUE)),
+        sapply(t_stats_custom_list, function(x) mean(x, na.rm = TRUE))
+    ),
+    Variance = c(
+        sapply(t_stats_list, function(x) var(x, na.rm = TRUE)),
+        sapply(t_stats_uniform_list, function(x) var(x, na.rm = TRUE)),
+        sapply(t_stats_custom_list, function(x) var(x, na.rm = TRUE))
+    ),
+    Std_Dev = c(
+        sapply(t_stats_list, function(x) sd(x, na.rm = TRUE)),
+        sapply(t_stats_uniform_list, function(x) sd(x, na.rm = TRUE)),
+        sapply(t_stats_custom_list, function(x) sd(x, na.rm = TRUE))
+    ),
+    Skewness = c(
+        sapply(t_stats_list, function(x) skewness(x, na.rm = TRUE)),
+        sapply(t_stats_uniform_list, function(x) skewness(x, na.rm = TRUE)),
+        sapply(t_stats_custom_list, function(x) skewness(x, na.rm = TRUE))
+    )
+)
+
+summary_table %>%
+    kable(
+        caption = "Summary Statistics for T-Distributions Across Different Distributions and Sample Sizes"
+    ) %>%
+    kable_styling(
+        bootstrap_options = c("striped", "hover", "condensed", "responsive")
+    )
+```
+
+# Problem 2: Multivariate Regression
+
+```{r}
+
+make_dat <- function(N = 3000) {
+    # a) Ability ~ Uniform(0,1)
+    ability <- runif(N)
+
+    # b) Likelihood to complete college
+    p_college <- 0.5 * ability
+    college <- rbinom(N, size = 1, prob = p_college)
+
+    # c) Potential junior wage: 25k + 15k * ability + N(0, 10k)
+    jr_wage <- 25000 + 15000 * ability + rnorm(N, mean = 0, sd = 10000)
+
+    # d) Potential senior wage: 35k + 15k * ability + N(0, 10k)
+    sr_wage <- 35000 + 15000 * ability + rnorm(N, mean = 0, sd = 10000)
+
+    # e) Senior job assignment probability: 20% + 25% if completed college
+    p_senior <- 0.20 + 0.25 * college
+    senior <- rbinom(N, size = 1, prob = p_senior)
+
+    # f) Observed wage and percentile rank (0..1)
+    wage_obs <- ifelse(senior == 1, sr_wage, jr_wage)
+    wage_pctile <- dplyr::percent_rank(wage_obs)
+
+    # g) Married assignment probability: 25% + 15%*college + 0.5*wage_pctile
+    p_married <- 0.25 + 0.15 * college + 0.5 * wage_pctile
+    married <- rbinom(N, size = 1, prob = p_married)
+
+    tibble::tibble(
+        id = seq_len(N),
+        ability,
+        college = as.integer(college),
+        jr_wage,
+        sr_wage,
+        senior = as.integer(senior),
+        wage_obs,
+        wage_pctile,
+        married = as.integer(married)
+    )
+}
+
+# Build the data set
+dat <- make_dat(N = 3000)
+
+
+```
+
+Below we can see the resulting DAG for this data generating process. The key point is that "ability" has two paths to observed wages: one through college and senior job assignment, and another through the junior and senior wages. 
+```{r}
+# Draw DAG and compute the true causal effect of college on observed wages
+grViz(
+    "
+digraph DAG {
+    graph [rankdir = LR]
+    node [shape = rectangle, style = filled, fillcolor = lightgrey]
+    ability          [label = 'ability']
+    college          [label = 'college']
+    senior           [label = 'job level (senior)']
+    jr_wage          [label = 'junior wage']
+    sr_wage          [label = 'senior wage']
+    wage_obs         [label = 'observed wage']
+    wage_pctile      [label = 'wage_pctile']
+    married          [label = 'married']
+
+    ability -> college
+    ability -> jr_wage
+    ability -> sr_wage
+
+    college -> senior
+    senior -> wage_obs
+    jr_wage -> wage_obs
+    sr_wage -> wage_obs
+
+    wage_obs -> wage_pctile
+    wage_pctile -> married
+    college -> married
+}
+"
+)
+
+# From the problem:
+# jr_wage = 25000 + 15000*ability + eps_jr
+# sr_wage = 35000 + 15000*ability + eps_sr
+# So sr_wage - jr_wage = 10000 + (eps_sr - eps_jr) and E[sr - jr | ability] = 10000
+# senior probability p_senior = 0.20 + 0.25 * college
+p_senior_1 <- 0.20 + 0.25
+p_senior_0 <- 0.20
+delta_payoff <- 35000 - 25000 # difference in deterministic parts = 10000
+true_beta <- (p_senior_1 - p_senior_0) * delta_payoff
+
+cat(
+    "True causal effect of college on expected observed wage (analytic):",
+    true_beta,
+    "\n"
+)
+```
+
+What we calucalted is the direct casual effect of college on observed wages, which is the difference in expected observed wages when we set college to 1 versus when we set it to 0. This is calculated by taking the difference in the probabilities of being a senior (which depends on college) and multiplying it by the difference in deterministic parts of the wages for seniors and juniors. The key point is we must control for the backdoor variable "ability" to get an unbiased estimate of the causal effect of college on observed wages. If we do not control for ability, we would be confounding the effect of college with the effect of ability, which would lead to a upward biased estimate of the causal effect.
+
+Now we are going to look at the regression estimates of the effect of college on observed wages. We will start with a simple regression and then add controls to see how the estimate changes.
+
+```{r}
+
+# Helper: run the DGP once and fit all model combinations
+run_once <- function(N = 3000) {
+    # Build the data set
+    dat <- make_dat(N)
+    # Run the
+    models <- list(
+        college_only = wage_obs ~ college,
+        college_ability = wage_obs ~ college + ability,
+        college_senior = wage_obs ~ college + senior,
+        college_married = wage_obs ~ college + married,
+        college_ability_senior = wage_obs ~ college + ability + senior,
+        college_ability_married = wage_obs ~ college + ability + married,
+        college_senior_married = wage_obs ~ college + senior + married,
+        college_ability_senior_married = wage_obs ~ college +
+            ability +
+            senior +
+            married
+    )
+
+    purrr::imap_dfr(models, function(fml, name) {
+        m <- lm(fml, data = dat)
+        broom::tidy(m) %>%
+            dplyr::filter(term == "college") %>%
+            dplyr::transmute(
+                model = name,
+                estimate,
+                std.error,
+                statistic,
+                p.value
+            )
+    })
+}
+
+
+reps <- 10000
+
+res <- purrr::map_dfr(seq_len(reps), ~ run_once(), .progress = FALSE)
+
+# Summarise empirical distribution of beta-hat for each model
+summ <- res %>%
+    dplyr::group_by(model) %>%
+    dplyr::summarise(
+        mean_beta = mean(estimate),
+        sd_beta = sd(estimate),
+        emp_ci_lo = quantile(estimate, 0.025),
+        emp_ci_hi = quantile(estimate, 0.975),
+        bias_mean = mean(estimate) - true_beta,
+        .groups = "drop"
+    ) %>%
+    dplyr::mutate(
+        model_label = dplyr::recode(
+            model,
+            college_only = "college",
+            college_ability = "college + ability",
+            college_senior = "college + senior",
+            college_married = "college + married",
+            college_ability_senior = "college + ability + senior",
+            college_ability_married = "college + ability + married",
+            college_senior_married = "college + senior + married",
+            college_ability_senior_married = "college + ability + senior + married"
+        ),
+        unbiased_vs_total = abs(bias_mean) < .01 # only exact unbiased for total effect
+    )
+
+# Table of results
+summ %>%
+    dplyr::arrange(model_label) %>%
+    dplyr::mutate(
+        true_beta = true_beta,
+        bias_direction = dplyr::case_when(
+            bias_mean > 0 ~ "upward",
+            bias_mean < 0 ~ "downward",
+            TRUE ~ "none"
+        )
+    ) %>%
+    dplyr::select(
+        model_label,
+        mean_beta,
+        emp_ci_lo,
+        emp_ci_hi,
+        sd_beta,
+        true_beta,
+        bias_mean,
+        bias_direction
+    ) %>%
+    knitr::kable(
+        digits = 2,
+        caption = "Empirical distribution of beta-hat across 10,000 simulations"
+    ) %>%
+    kableExtra::kable_styling(
+        bootstrap_options = c("striped", "hover", "condensed", "responsive")
+    )
+
+```
+
+C. Create a graph showing the mean beta-hat estimate and the 95% confidence interval of estimates that you obtained for each of the regression models. Use the distribution of beta-hats to create the intervals, not the CIs returned from estimation. Illustrate the exact true effect on the graph.
+
+
+```{r}
+# Plot: mean beta-hat with empirical 95% interval; show true effect
+summ %>%
+    dplyr::arrange(mean_beta) %>%
+    dplyr::mutate(model_label = factor(model_label, levels = model_label)) %>%
+    ggplot2::ggplot(ggplot2::aes(x = model_label, y = mean_beta)) +
+    ggplot2::geom_hline(
+        yintercept = true_beta,
+        linetype = "dashed",
+        color = "red"
+    ) +
+    ggplot2::geom_errorbar(
+        ggplot2::aes(ymin = emp_ci_lo, ymax = emp_ci_hi),
+        width = 0.15,
+        color = "grey40"
+    ) +
+    ggplot2::geom_point(size = 2, color = "black") +
+    ggplot2::coord_flip() +
+    ggplot2::labs(
+        title = "Mean beta-hat and empirical 95% intervals by model",
+        x = "Model",
+        y = "Estimate of effect of college on wages (USD)"
+    ) +
+    ggplot2::theme_minimal()
+
+```
+
+
+As we can see from our table above, the total causal effect of college on wages is &#36;2,500 (25 percentage-point increase in senior-job probability times the &#36;10k senior–junior wage gap). This is the true effect we are trying to estimate. The model that does that is the college+ability model. You can see this from the DAG because we are estimating the direct causal path from college to wage and control for the backdoor ability.  Controlling for ability removes confounding making the model an unbiased estimand for the total effect (The observed difference is just due to sampling variability). When we include  controlling for senior the estimand changes to a controlled direct effect and generally biases the total-effect estimate as we are now asking what is the effect of college within junior jobs not all jobs on average as $\hat{\beta}$ is the effect of college in the reference catgorey (i.e (senior, 0)). Controlling for married or wage percentile conditions on descendants of the outcome as both are condtional on observed wage.
+
+Now we are going to look at the power to detect the true effect of college on observed wages from our given simulation. 
+```{r}
+
+# empirical power (fraction of sims significant)
+power_emp <- res %>%
+    dplyr::filter(model == "college_ability") %>%
+    summarise(power = mean(p.value < 0.05)) %>%
+    pull(power)
+
+# analytic power using sd of beta-hat across sims
+sd_beta <- res %>%
+    dplyr::filter(model == "college_ability") %>%
+    pull(estimate) %>%
+    sd()
+true_beta <- 2500
+z_crit <- qnorm(1 - 0.05 / 2)
+ncp <- true_beta / sd_beta
+power_analytic_sd <- (1 - pnorm(z_crit - ncp)) + pnorm(-z_crit - ncp)
+
+# analytic power using mean reported std.error
+mean_se <- res %>%
+    dplyr::filter(model == "college_ability") %>%
+    summarise(mean_se = mean(std.error)) %>%
+    pull(mean_se)
+ncp2 <- true_beta / mean_se
+power_analytic_se <- (1 - pnorm(z_crit - ncp2)) + pnorm(-z_crit - ncp2)
+
+data.frame(
+    method = c(
+        "empirical (p-values)",
+        "analytic (sd of estimates)",
+        "analytic (mean reported SE)"
+    ),
+    power = c(power_emp, power_analytic_sd, power_analytic_se)
+) %>%
+    knitr::kable(
+        digits = 4,
+        caption = "Power to detect the true effect of college on observed wages"
+    ) %>%
+    kableExtra::kable_styling(
+        bootstrap_options = c("striped", "hover", "condensed", "responsive")
+    )
+
+```
+
+We see that we have a power of about 99% to detect an effect of college on observed wages when we control for ability.

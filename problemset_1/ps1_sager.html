@@ -1,0 +1,2097 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.40">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Ethan Sager">
+<meta name="dcterms.date" content="2025-10-01">
+
+<title>Problem Set 1 (PPOL5102)</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="ps1_sager_files/libs/clipboard/clipboard.min.js"></script>
+<script src="ps1_sager_files/libs/quarto-html/quarto.js"></script>
+<script src="ps1_sager_files/libs/quarto-html/popper.min.js"></script>
+<script src="ps1_sager_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="ps1_sager_files/libs/quarto-html/anchor.min.js"></script>
+<link href="ps1_sager_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="ps1_sager_files/libs/quarto-html/quarto-syntax-highlighting-549806ee2085284f45b00abea8c6df48.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="ps1_sager_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="ps1_sager_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="ps1_sager_files/libs/bootstrap/bootstrap-25036aee406a3e9ca37ebd6734a74743.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body>
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article toc-left">
+<div id="quarto-sidebar-toc-left" class="sidebar toc-left">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#problem-1-hypothesis-testing" id="toc-problem-1-hypothesis-testing" class="nav-link active" data-scroll-target="#problem-1-hypothesis-testing">Problem 1: Hypothesis Testing</a>
+  <ul class="collapse">
+  <li><a href="#contrasting-frequentist-and-bayesian-approaches-to-statistical-evidence." id="toc-contrasting-frequentist-and-bayesian-approaches-to-statistical-evidence." class="nav-link" data-scroll-target="#contrasting-frequentist-and-bayesian-approaches-to-statistical-evidence.">1.1: Contrasting frequentist and Bayesian approaches to statistical evidence.</a></li>
+  <li><a href="#conducting-hypothesis-testing-against-a-binary-null-distribution." id="toc-conducting-hypothesis-testing-against-a-binary-null-distribution." class="nav-link" data-scroll-target="#conducting-hypothesis-testing-against-a-binary-null-distribution.">1.2: Conducting hypothesis testing against a binary null distribution.</a></li>
+  <li><a href="#conducting-hypothesis-testing-against-a-discrete-null-distribution." id="toc-conducting-hypothesis-testing-against-a-discrete-null-distribution." class="nav-link" data-scroll-target="#conducting-hypothesis-testing-against-a-discrete-null-distribution.">1.3: Conducting hypothesis testing against a discrete null distribution.</a></li>
+  </ul></li>
+  <li><a href="#problem-2-the-value-of-statistical-evidence" id="toc-problem-2-the-value-of-statistical-evidence" class="nav-link" data-scroll-target="#problem-2-the-value-of-statistical-evidence">Problem 2: The Value of Statistical Evidence</a>
+  <ul class="collapse">
+  <li><a href="#discussing-the-value-of-statistical-evidence." id="toc-discussing-the-value-of-statistical-evidence." class="nav-link" data-scroll-target="#discussing-the-value-of-statistical-evidence.">2.1: Discussing the value of statistical evidence.</a></li>
+  <li><a href="#simulating-the-replication-crisis." id="toc-simulating-the-replication-crisis." class="nav-link" data-scroll-target="#simulating-the-replication-crisis.">2.2: Simulating the replication crisis.</a></li>
+  </ul></li>
+  <li><a href="#problem-3-generalizing-the-hypothesis-testing-framework" id="toc-problem-3-generalizing-the-hypothesis-testing-framework" class="nav-link" data-scroll-target="#problem-3-generalizing-the-hypothesis-testing-framework">Problem 3: Generalizing the Hypothesis-Testing Framework</a>
+  <ul class="collapse">
+  <li><a href="#conducting-hypothesis-testing-in-a-continuous-distribution." id="toc-conducting-hypothesis-testing-in-a-continuous-distribution." class="nav-link" data-scroll-target="#conducting-hypothesis-testing-in-a-continuous-distribution.">3.1: Conducting hypothesis testing in a continuous distribution.</a></li>
+  </ul></li>
+  </ul>
+</nav>
+</div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Problem Set 1 (PPOL5102)</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Ethan Sager </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">October 1, 2025</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="problem-1-hypothesis-testing" class="level2">
+<h2 class="anchored" data-anchor-id="problem-1-hypothesis-testing">Problem 1: Hypothesis Testing</h2>
+<section id="contrasting-frequentist-and-bayesian-approaches-to-statistical-evidence." class="level3">
+<h3 class="anchored" data-anchor-id="contrasting-frequentist-and-bayesian-approaches-to-statistical-evidence.">1.1: Contrasting frequentist and Bayesian approaches to statistical evidence.</h3>
+<section id="section" class="level4">
+<h4 class="anchored" data-anchor-id="section">1.1.1</h4>
+<section id="a" class="level5">
+<h5 class="anchored" data-anchor-id="a">1.1.1.a</h5>
+<p>We are simply looking at the binomial distribution with parameters (n = 5) and (p_0 = 0.1). The probability mass function is given by: <span class="math display">\[\left\{\binom{5}{k} p_0^k (1-p_0)^{5-k} : k = 0, 1, 2, 3, 4, 5\right\}\]</span> Below is a table of the PMF, CDF, and upper tail probabilities for this distribution.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Solve for prop in sample</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>prop <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">5</span> <span class="co"># 20%</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Now we can test our H0: We are in World A (p = 0.1) </span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">5</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>p0 <span class="ot">&lt;-</span> <span class="fl">0.1</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>pmf <span class="ot">&lt;-</span> <span class="fu">dbinom</span>(<span class="dv">0</span><span class="sc">:</span>n, <span class="at">size =</span> n, <span class="at">prob =</span> p0)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>cdf <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="dv">0</span><span class="sc">:</span>n, <span class="cf">function</span>(k) <span class="fu">choose</span>(n, k) <span class="sc">*</span> p0<span class="sc">^</span>k <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p0)<span class="sc">^</span>(n <span class="sc">-</span> k))</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>upper_tail <span class="ot">&lt;-</span> <span class="fu">rev</span>(<span class="fu">cumsum</span>(<span class="fu">rev</span>(pmf))) <span class="co"># P(X &gt;= k)</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>res <span class="ot">=</span> <span class="fu">data.frame</span>(<span class="at">k =</span> <span class="dv">0</span><span class="sc">:</span>n, <span class="at">pmf =</span> pmf, <span class="at">cdf =</span> cdf, <span class="at">upper_tail =</span> upper_tail)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(res)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: right;">k</th>
+<th style="text-align: right;">pmf</th>
+<th style="text-align: right;">cdf</th>
+<th style="text-align: right;">upper_tail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.59049</td>
+<td style="text-align: right;">0.59049</td>
+<td style="text-align: right;">1.00000</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.32805</td>
+<td style="text-align: right;">0.32805</td>
+<td style="text-align: right;">0.40951</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.07290</td>
+<td style="text-align: right;">0.07290</td>
+<td style="text-align: right;">0.08146</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0.00810</td>
+<td style="text-align: right;">0.00810</td>
+<td style="text-align: right;">0.00856</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.00045</td>
+<td style="text-align: right;">0.00045</td>
+<td style="text-align: right;">0.00046</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.00001</td>
+<td style="text-align: right;">0.00001</td>
+<td style="text-align: right;">0.00001</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Now we can test our H0: We are in World A (p = 0.1). (The interesting part is that our E[X] = np = 5*0.1 = 0.5 which would be impossible to observe. But we can still see how our observation of 1 red balloon compares to the null distribution.)</p>
+</section>
+<section id="b" class="level5">
+<h5 class="anchored" data-anchor-id="b">1.1.1.b</h5>
+<p>Our critical values will only be on one side as we can’t have a lower tail critical value that is small enough to fall within our selected alpha. Then for the upper tail we simply look for any <span class="math inline">\(k P(X \ge k) \le .05\)</span>. This leads us to construct our critical region at <span class="math inline">\(k \ge 3\)</span>.</p>
+</section>
+<section id="c" class="level5">
+<h5 class="anchored" data-anchor-id="c">1.1.1.c</h5>
+<p>This leads us to not reject the null hypothesis as our observed value of 1 red balloon does not fall within our critical region of 3 or more red balloons.</p>
+</section>
+<section id="d" class="level5">
+<h5 class="anchored" data-anchor-id="d">1.1.1.d</h5>
+<p>We can simplify this with some R code:</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">binom.test</span>(<span class="dv">1</span>, <span class="dv">5</span>, <span class="at">p =</span> <span class="fl">0.1</span>, <span class="at">alternative =</span> <span class="st">"greater"</span>, <span class="at">conf.level =</span> <span class="fl">0.95</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Exact binomial test
+
+data:  1 and 5
+number of successes = 1, number of trials = 5, p-value = 0.4095
+alternative hypothesis: true probability of success is greater than 0.1
+95 percent confidence interval:
+ 0.01020622 1.00000000
+sample estimates:
+probability of success 
+                   0.2 </code></pre>
+</div>
+</div>
+<p>This gives us a p-value of 0.4095 which is greater than our alpha of 0.05 so we again fail to reject the null hypothesis.</p>
+</section>
+</section>
+<section id="section-1" class="level4">
+<h4 class="anchored" data-anchor-id="section-1">1.1.2</h4>
+<p>We now do the same thing but with World B where (p_0 = 0.2). This now shifts our expected value to (E[X] = np = 5*0.2 = 1) which is exactly what we observed. Below is a table of the PMF, CDF, and upper tail probabilities for this distribution.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Solve for prop in sample</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>prop <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">5</span> <span class="co"># 20%</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Now we can test our H0: We are in World B (p = 0.2) </span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">5</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>p0 <span class="ot">&lt;-</span> <span class="fl">0.2</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>pmf <span class="ot">&lt;-</span> <span class="fu">dbinom</span>(<span class="dv">0</span><span class="sc">:</span>n, <span class="at">size =</span> n, <span class="at">prob =</span> p0)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>cdf <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="dv">0</span><span class="sc">:</span>n, <span class="cf">function</span>(k) <span class="fu">choose</span>(n, k) <span class="sc">*</span> p0<span class="sc">^</span>k <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p0)<span class="sc">^</span>(n <span class="sc">-</span> k))</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>upper_tail <span class="ot">&lt;-</span> <span class="fu">rev</span>(<span class="fu">cumsum</span>(<span class="fu">rev</span>(pmf))) <span class="co"># P(X &gt;= k)</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>res <span class="ot">=</span> <span class="fu">data.frame</span>(<span class="at">k =</span> <span class="dv">0</span><span class="sc">:</span>n, <span class="at">pmf =</span> pmf, <span class="at">cdf =</span> cdf, <span class="at">upper_tail =</span> upper_tail)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(res)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: right;">k</th>
+<th style="text-align: right;">pmf</th>
+<th style="text-align: right;">cdf</th>
+<th style="text-align: right;">upper_tail</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.32768</td>
+<td style="text-align: right;">0.32768</td>
+<td style="text-align: right;">1.00000</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.40960</td>
+<td style="text-align: right;">0.40960</td>
+<td style="text-align: right;">0.67232</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.20480</td>
+<td style="text-align: right;">0.20480</td>
+<td style="text-align: right;">0.26272</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0.05120</td>
+<td style="text-align: right;">0.05120</td>
+<td style="text-align: right;">0.05792</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.00640</td>
+<td style="text-align: right;">0.00640</td>
+<td style="text-align: right;">0.00672</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.00032</td>
+<td style="text-align: right;">0.00032</td>
+<td style="text-align: right;">0.00032</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Our new critical region is now (k ) as this is the only value that has a probability less than or equal to 0.05. This leads us again to not reject the null hypothesis as our observed value of 1 red balloon does not fall within our critical region of 4 or more red balloons.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">binom.test</span>(<span class="dv">1</span>, <span class="dv">5</span>, <span class="at">p =</span> <span class="fl">0.2</span>, <span class="at">alternative =</span> <span class="st">"greater"</span>, <span class="at">conf.level =</span> <span class="fl">0.95</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Exact binomial test
+
+data:  1 and 5
+number of successes = 1, number of trials = 5, p-value = 0.6723
+alternative hypothesis: true probability of success is greater than 0.2
+95 percent confidence interval:
+ 0.01020622 1.00000000
+sample estimates:
+probability of success 
+                   0.2 </code></pre>
+</div>
+</div>
+</section>
+<section id="section-2" class="level4">
+<h4 class="anchored" data-anchor-id="section-2">1.1.3</h4>
+<p>Now we will use a Bayesian approach to test our hypothesis.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Prior probabilities for World A and World B (Given)</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>prior_A <span class="ot">&lt;-</span> <span class="fl">0.5</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>prior_B <span class="ot">&lt;-</span> <span class="fl">0.5</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Likelihood for observing 1 red balloon out of 5</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>likelihood_A <span class="ot">&lt;-</span> <span class="fu">dbinom</span>(<span class="dv">1</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">prob =</span> <span class="fl">0.1</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>likelihood_B <span class="ot">&lt;-</span> <span class="fu">dbinom</span>(<span class="dv">1</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">prob =</span> <span class="fl">0.2</span>)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Posterior probabilities using Bayes' theorem</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>posterior_A <span class="ot">&lt;-</span> (likelihood_A <span class="sc">*</span> prior_A) <span class="sc">/</span> (likelihood_A <span class="sc">*</span> prior_A <span class="sc">+</span> likelihood_B <span class="sc">*</span> prior_B)</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>posterior_B <span class="ot">&lt;-</span> (likelihood_B <span class="sc">*</span> prior_B) <span class="sc">/</span> (likelihood_A <span class="sc">*</span> prior_A <span class="sc">+</span> likelihood_B <span class="sc">*</span> prior_B)</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Display results</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(<span class="fu">data.frame</span>(<span class="at">World =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>), <span class="at">Posterior_Probability =</span> <span class="fu">c</span>(posterior_A, posterior_B)))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">World</th>
+<th style="text-align: right;">Posterior_Probability</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">0.4447231</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">0.5552769</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>We can see that the posterior probability of being in World A is approximately 44% while the posterior probability of being in World B is approximately 55%. This means that based on our observation of 1 red balloon out of 5, we are more likely to be in World B than World A. This makes sense as our observation of 1 red balloon is exactly the expected value of World B.</p>
+</section>
+<section id="section-3" class="level4">
+<h4 class="anchored" data-anchor-id="section-3">1.1.4</h4>
+<p>We will now use a Neyman-Pearson approach to test our hypothesis. We will set our null hypothesis as being in World A and our alternative hypothesis as being in World B. We will set our alpha level at 0.05.</p>
+<section id="a-1" class="level5">
+<h5 class="anchored" data-anchor-id="a-1">1.1.4.a</h5>
+<p>We will first compute the Type-1 error for critical values that lead you to reject the null hypothesis at the 95% significance level. (But we should really already know this from above i.e our alpha level or in this case the sum of the probs within the critical region)</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">5</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>pmf_a <span class="ot">&lt;-</span> <span class="fu">dbinom</span>(<span class="dv">0</span><span class="sc">:</span>n, <span class="at">size =</span> n, <span class="at">prob =</span> <span class="fl">0.1</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>pmf_b <span class="ot">&lt;-</span> <span class="fu">dbinom</span>(<span class="dv">0</span><span class="sc">:</span>n, <span class="at">size =</span> n, <span class="at">prob =</span> <span class="fl">0.2</span>)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">k =</span> <span class="dv">0</span><span class="sc">:</span>n, <span class="at">pmf_a =</span> pmf_a, <span class="at">pmf_b =</span> pmf_b)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>  k   pmf_a   pmf_b
+1 0 0.59049 0.32768
+2 1 0.32805 0.40960
+3 2 0.07290 0.20480
+4 3 0.00810 0.05120
+5 4 0.00045 0.00640
+6 5 0.00001 0.00032</code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Critical region is k &gt;= 3</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>type1_error <span class="ot">&lt;-</span> <span class="fu">sum</span>(pmf_a[<span class="dv">4</span><span class="sc">:</span><span class="dv">6</span>]) <span class="co"># P(X &gt;= 3 | World A)</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>type1_error</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.00856</code></pre>
+</div>
+</div>
+<p>This gives us a Type-1 error of 0.00856 which is exactly the sig level of our test.</p>
+</section>
+<section id="b-1" class="level5">
+<h5 class="anchored" data-anchor-id="b-1">1.1.4.b</h5>
+<p>Next we figure out the Type-2 error for the same critical values. This is simply the probability of failing to reject the null hypothesis when the alternative hypothesis is true.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Type-2 error is P(X &lt; 3 | World B)</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>type2_error <span class="ot">&lt;-</span> <span class="fu">sum</span>(pmf_b[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>]) <span class="co"># P(X &lt; 3 | World B)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>This gives us a Type-2 error of 0.94208 which is the probability of failing to reject the null hypothesis when we are actually in World B.</p>
+</section>
+<section id="c-1" class="level5">
+<h5 class="anchored" data-anchor-id="c-1">1.1.4.c</h5>
+<p>Now we can compute the power of the test which is simply 1 - Type-2 error.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>power <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">-</span> type2_error</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>This gives us a power of 0.05792 which is the probability of correctly rejecting the null hypothesis when we are actually in World B. As we would expect, the power is quite low given our small sample size and the fact that the two worlds are not that different from each other. ##### 1.1.4.d Now we can think about how we could change the sample size and how this might change our parameters. If we increase the sample size, we would expect the power of the test to increase as well. This is because with a larger sample size, we would have more information to distinguish between the two worlds. We can also expect the Type-2 error to decrease as the sample size increases.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>run_test_two_sided <span class="ot">&lt;-</span> <span class="cf">function</span>(n, p0, p1, <span class="at">alpha =</span> <span class="fl">0.05</span>) {</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    k_vals <span class="ot">&lt;-</span> <span class="dv">0</span><span class="sc">:</span>n</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># PMFs</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    pmf0 <span class="ot">&lt;-</span> <span class="fu">dbinom</span>(k_vals, <span class="at">size =</span> n, <span class="at">prob =</span> .<span class="dv">1</span>) <span class="co"># under H0</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    pmf1 <span class="ot">&lt;-</span> <span class="fu">dbinom</span>(k_vals, <span class="at">size =</span> n, <span class="at">prob =</span> .<span class="dv">2</span>) <span class="co"># under H1</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Lower/upper tail under H0</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    lower_tail <span class="ot">&lt;-</span> <span class="fu">cumsum</span>(pmf0)</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>    upper_tail <span class="ot">&lt;-</span> <span class="fu">rev</span>(<span class="fu">cumsum</span>(<span class="fu">rev</span>(pmf0)))</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Lower critical value</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>    lower_candidates <span class="ot">&lt;-</span> <span class="fu">which</span>(lower_tail <span class="sc">&lt;=</span> alpha <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>    lower_crit <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="fu">length</span>(lower_candidates) <span class="sc">==</span> <span class="dv">0</span>) <span class="cn">NA</span> <span class="cf">else</span> <span class="fu">max</span>(k_vals[lower_candidates])</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Upper critical value</span></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>    upper_candidates <span class="ot">&lt;-</span> <span class="fu">which</span>(upper_tail <span class="sc">&lt;=</span> alpha <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>    upper_crit <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="fu">length</span>(upper_candidates) <span class="sc">==</span> <span class="dv">0</span>) <span class="cn">NA</span> <span class="cf">else</span> <span class="fu">min</span>(k_vals[upper_candidates])</span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Define rejection region</span></span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>    reject_region <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.na</span>(lower_crit)) reject_region <span class="ot">&lt;-</span> <span class="fu">c</span>(reject_region, <span class="dv">0</span><span class="sc">:</span>lower_crit)</span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.na</span>(upper_crit)) reject_region <span class="ot">&lt;-</span> <span class="fu">c</span>(reject_region, upper_crit<span class="sc">:</span>n)</span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Errors</span></span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a>    type1_error <span class="ot">&lt;-</span> <span class="fu">sum</span>(pmf0[k_vals <span class="sc">%in%</span> reject_region])</span>
+<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a>    type2_error <span class="ot">&lt;-</span> <span class="fu">sum</span>(pmf1[<span class="sc">!</span>(k_vals <span class="sc">%in%</span> reject_region)])</span>
+<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a>    power <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">-</span> type2_error</span>
+<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-31"><a href="#cb14-31" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="fu">list</span>(</span>
+<span id="cb14-32"><a href="#cb14-32" aria-hidden="true" tabindex="-1"></a>        <span class="at">n =</span> n,</span>
+<span id="cb14-33"><a href="#cb14-33" aria-hidden="true" tabindex="-1"></a>        <span class="at">lower_crit =</span> lower_crit,</span>
+<span id="cb14-34"><a href="#cb14-34" aria-hidden="true" tabindex="-1"></a>        <span class="at">upper_crit =</span> upper_crit,</span>
+<span id="cb14-35"><a href="#cb14-35" aria-hidden="true" tabindex="-1"></a>        <span class="at">Type1_Error =</span> type1_error,</span>
+<span id="cb14-36"><a href="#cb14-36" aria-hidden="true" tabindex="-1"></a>        <span class="at">Type2_Error =</span> type2_error,</span>
+<span id="cb14-37"><a href="#cb14-37" aria-hidden="true" tabindex="-1"></a>        <span class="at">Power =</span> power</span>
+<span id="cb14-38"><a href="#cb14-38" aria-hidden="true" tabindex="-1"></a>    ))</span>
+<span id="cb14-39"><a href="#cb14-39" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb14-40"><a href="#cb14-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-41"><a href="#cb14-41" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">data.frame</span>()</span>
+<span id="cb14-42"><a href="#cb14-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-43"><a href="#cb14-43" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (n <span class="cf">in</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">2000</span>)) {</span>
+<span id="cb14-44"><a href="#cb14-44" aria-hidden="true" tabindex="-1"></a>    res <span class="ot">&lt;-</span> <span class="fu">rbind</span>(res, <span class="fu">run_test_two_sided</span>(n, <span class="fl">0.1</span>, <span class="fl">0.2</span>, <span class="fl">0.05</span>))</span>
+<span id="cb14-45"><a href="#cb14-45" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb14-46"><a href="#cb14-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-47"><a href="#cb14-47" aria-hidden="true" tabindex="-1"></a><span class="co"># Create the table </span></span>
+<span id="cb14-48"><a href="#cb14-48" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(res)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">lower_crit</th>
+<th style="text-align: right;">upper_crit</th>
+<th style="text-align: right;">Type1_Error</th>
+<th style="text-align: right;">Type2_Error</th>
+<th style="text-align: right;">Power</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0.0085600</td>
+<td style="text-align: right;">0.9420800</td>
+<td style="text-align: right;">0.0579200</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.0127952</td>
+<td style="text-align: right;">0.8791261</td>
+<td style="text-align: right;">0.1208739</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.0112531</td>
+<td style="text-align: right;">0.8042078</td>
+<td style="text-align: right;">0.1957922</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2000</td>
+<td style="text-align: right;">173</td>
+<td style="text-align: right;">228</td>
+<td style="text-align: right;">0.0441152</td>
+<td style="text-align: right;">0.0000000</td>
+<td style="text-align: right;">1.0000000</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="e" class="level5">
+<h5 class="anchored" data-anchor-id="e">1.1.4.e</h5>
+<p>Partly given the particulars of this problem that as the sample size increases, the power of the test increases and the Type-2 error decreases. The Type-1 error tends towards our alpha as it was constrained by the distribution only allowing integer values.</p>
+</section>
+</section>
+</section>
+<section id="conducting-hypothesis-testing-against-a-binary-null-distribution." class="level3">
+<h3 class="anchored" data-anchor-id="conducting-hypothesis-testing-against-a-binary-null-distribution.">1.2: Conducting hypothesis testing against a binary null distribution.</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Here are your random numbers: 32 Timestamp: 2025-09-06 23:26:36 UTC</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>coin <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"heads"</span>, <span class="st">"tails"</span>)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>coin_flips <span class="ot">&lt;-</span> <span class="cf">function</span>(n, <span class="at">weights =</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">0.5</span>)) {</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="co"># We will pull from the vector to simulate coin flips As the length is only 2 we must sample with replacement</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    res <span class="ot">&lt;-</span> <span class="fu">sample</span>(coin, n, <span class="at">replace =</span> <span class="cn">TRUE</span>, <span class="at">prob =</span> weights)</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="co"># We only care about the count of heads</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">length</span>(res[res <span class="sc">==</span> <span class="st">"heads"</span>])</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Now we can do this 10,000 times</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>freqs <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">10000</span>, <span class="cf">function</span>(x) <span class="fu">coin_flips</span>(<span class="dv">32</span>))</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Bind the list so we can graph</span></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>freqs <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">do.call</span>(rbind, freqs))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<section id="section-4" class="level4">
+<h4 class="anchored" data-anchor-id="section-4">1.2.1</h4>
+<section id="a-2" class="level5">
+<h5 class="anchored" data-anchor-id="a-2">1.2.1.a</h5>
+<p>Below we construct the distribution of heads for N = 32 flips of the fair coin across 10,000 simulated trials of the same study when H0 is true.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="at">data =</span> <span class="fu">as.data.frame</span>(freqs), <span class="fu">aes</span>(<span class="at">x =</span> V1)) <span class="sc">+</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_bar</span>(<span class="at">fill =</span> <span class="st">"darkgrey"</span>, <span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>        <span class="at">title =</span> <span class="st">"Distribution of Heads in 10,000 Trials of 32 flips (Fair Coin)"</span>,</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>        <span class="at">x =</span> <span class="st">"Number of Heads"</span>, <span class="at">y =</span> <span class="st">"Frequency"</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_minimal</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="ps1_sager_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="b-2" class="level5">
+<h5 class="anchored" data-anchor-id="b-2">1.2.1.b</h5>
+<p>Now we do the samething but add in the critical values for a 95% confidence interval (the red dashed lines).</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>mean_freq <span class="ot">&lt;-</span> <span class="fu">mean</span>(freqs<span class="sc">$</span>V1)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>sd_freq <span class="ot">&lt;-</span> <span class="fu">sd</span>(freqs<span class="sc">$</span>V1)</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate critical values</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>critical_values <span class="ot">&lt;-</span> <span class="fu">c</span>(mean_freq <span class="sc">-</span> <span class="fl">1.96</span> <span class="sc">*</span> sd_freq, mean_freq <span class="sc">+</span> <span class="fl">1.96</span> <span class="sc">*</span> sd_freq)</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Add back to baseplot</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="at">data =</span> <span class="fu">as.data.frame</span>(freqs), <span class="fu">aes</span>(<span class="at">x =</span> V1)) <span class="sc">+</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_bar</span>(<span class="at">fill =</span> <span class="st">"darkgrey"</span>, <span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Distribution of Heads in 10,000 Trials"</span>,</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Number of Heads"</span>, <span class="at">y =</span> <span class="st">"Frequency"</span></span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> critical_values[<span class="dv">1</span>], <span class="at">color =</span> <span class="st">"red"</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> critical_values[<span class="dv">2</span>], <span class="at">color =</span> <span class="st">"red"</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="ps1_sager_files/figure-html/unnamed-chunk-12-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="section-5" class="level4">
+<h4 class="anchored" data-anchor-id="section-5">1.2.2</h4>
+<p>Here are your random numbers: 0 1 0 1 0 0 1 Timestamp: 2025-09-07 00:35:39 UTC</p>
+<section id="a-3" class="level5">
+<h5 class="anchored" data-anchor-id="a-3">1.2.2.a</h5>
+<p>Okay now we are interested in testing the null hypothesis that the coin flips heads with 50% likelihood. That means we would expect 16 heads from this coin. We observed 15 heads out of 32 flips. We can see that this is not within our rejection region so we would fail to reject the null hypothesis. But we can also calculate the p-value for this observation.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>p_value <span class="ot">&lt;-</span> <span class="fu">binom.test</span>(<span class="dv">15</span>, <span class="dv">32</span>, <span class="fl">0.5</span>, <span class="at">alternative =</span> <span class="st">"two.sided"</span>)<span class="sc">$</span>p.value</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Now we can do this 10,000 times</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>simulate_coin_flips <span class="ot">&lt;-</span> <span class="cf">function</span>(n, weights, <span class="at">trials =</span> <span class="dv">10000</span>) {</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    freqs <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span>trials, <span class="cf">function</span>(x) <span class="fu">coin_flips</span>(n, <span class="at">weights =</span> weights))</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    freqs <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">do.call</span>(rbind, freqs))</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    mean_freq <span class="ot">&lt;-</span> <span class="fu">mean</span>(freqs<span class="sc">$</span>V1)</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    sd_freq <span class="ot">&lt;-</span> <span class="fu">sd</span>(freqs<span class="sc">$</span>V1)</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>    critical_values <span class="ot">&lt;-</span> <span class="fu">c</span>(mean_freq <span class="sc">-</span> <span class="fl">1.96</span> <span class="sc">*</span> sd_freq, mean_freq <span class="sc">+</span> <span class="fl">1.96</span> <span class="sc">*</span> sd_freq)</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Test against null of fair coin given normal approx </span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>    z_val <span class="ot">&lt;-</span> (<span class="dv">15</span> <span class="sc">-</span> mean_freq) <span class="sc">/</span> sd_freq</span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>    p_val <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pnorm</span>(<span class="sc">-</span><span class="fu">abs</span>(z_val)) <span class="co"># two-tailed</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="at">freqs =</span> freqs, <span class="at">mean =</span> mean_freq, <span class="at">sd =</span> sd_freq, <span class="at">critical_values =</span> critical_values, <span class="at">p_value =</span> p_val)</span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a><span class="co"># 40% biased coin</span></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>results_40 <span class="ot">&lt;-</span> <span class="fu">simulate_coin_flips</span>(<span class="dv">32</span>, <span class="at">weights =</span> <span class="fu">c</span>(<span class="fl">0.4</span>, <span class="fl">0.6</span>))</span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a><span class="co"># 55% biased coin</span></span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a>results_55 <span class="ot">&lt;-</span> <span class="fu">simulate_coin_flips</span>(<span class="dv">32</span>, <span class="at">weights =</span> <span class="fu">c</span>(<span class="fl">0.55</span>, <span class="fl">0.45</span>))</span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a>p_value_40pct <span class="ot">&lt;-</span> <span class="fu">binom.test</span>(<span class="dv">15</span>, <span class="dv">32</span>, <span class="fl">0.4</span>, <span class="at">alternative =</span> <span class="st">"two.sided"</span>)<span class="sc">$</span>p.value</span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a>p_value_55pct <span class="ot">&lt;-</span> <span class="fu">binom.test</span>(<span class="dv">15</span>, <span class="dv">32</span>, <span class="fl">0.55</span>, <span class="at">alternative =</span> <span class="st">"two.sided"</span>)<span class="sc">$</span>p.value</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>We would fail to reject the null hypothesis that the coin flips heads with 50% likelihood as our observed value of 15 heads does not fall within our critical region of 9 or fewer heads or 23 or more heads. This would give us a p-value of: 0.8600501.</p>
+</section>
+<section id="b-3" class="level5">
+<h5 class="anchored" data-anchor-id="b-3">1.2.2.b</h5>
+<p>What if your null hypothesis was that the coin flips heads with 40% likelihood? That means we would expect 12.8 or 13 heads from this coin. Again this would not be within the rejection region so we would fail to reject with a p-value of: 0.4722054 or simulated p-val of 0.4308204.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="at">data =</span> <span class="fu">as.data.frame</span>(results_40<span class="sc">$</span>freqs), <span class="fu">aes</span>(<span class="at">x =</span> V1)) <span class="sc">+</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_bar</span>(<span class="at">fill =</span> <span class="st">"darkgrey"</span>, <span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>        <span class="at">title =</span> <span class="st">"Distribution of Heads in 10,000 Trials of 32 flips of a 40% Biased Coin"</span>,</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>        <span class="at">x =</span> <span class="st">"Number of Heads"</span>, <span class="at">y =</span> <span class="st">"Frequency"</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> results_40<span class="sc">$</span>critical_values[<span class="dv">1</span>], <span class="at">color =</span> <span class="st">"red"</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> results_40<span class="sc">$</span>critical_values[<span class="dv">2</span>], <span class="at">color =</span> <span class="st">"red"</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_minimal</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="ps1_sager_files/figure-html/unnamed-chunk-14-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="c-2" class="level5">
+<h5 class="anchored" data-anchor-id="c-2">1.2.2.c</h5>
+<p>What if your null hypothesis was that the coin flips heads with 55% likelihood? That means we would expect 17.6 or 18 heads from this coin. Again this would not be within the rejection region so we would fail to reject with a p-value of: 0.3785293 or simulated p-val of 0.3672748.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="at">data =</span> <span class="fu">as.data.frame</span>(results_55<span class="sc">$</span>freqs), <span class="fu">aes</span>(<span class="at">x =</span> V1)) <span class="sc">+</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_bar</span>(<span class="at">fill =</span> <span class="st">"darkgrey"</span>, <span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>        <span class="at">title =</span> <span class="st">"Distribution of Heads in 10,000 Trials of 32 flips of a 55% Biased Coin"</span>,</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>        <span class="at">x =</span> <span class="st">"Number of Heads"</span>, <span class="at">y =</span> <span class="st">"Frequency"</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> results_55<span class="sc">$</span>critical_values[<span class="dv">1</span>], <span class="at">color =</span> <span class="st">"red"</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> results_55<span class="sc">$</span>critical_values[<span class="dv">2</span>], <span class="at">color =</span> <span class="st">"red"</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_minimal</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="ps1_sager_files/figure-html/unnamed-chunk-15-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="section-6" class="level4">
+<h4 class="anchored" data-anchor-id="section-6">1.2.3</h4>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>p_values <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">100</span>, <span class="cf">function</span>(p) {</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">simulate_coin_flips</span>(<span class="dv">32</span>, <span class="at">weights =</span> <span class="fu">c</span>(p <span class="sc">/</span> <span class="dv">100</span>, <span class="dv">1</span> <span class="sc">-</span> p <span class="sc">/</span> <span class="dv">100</span>))<span class="sc">$</span>p_value</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Find the likelihoods where null is not rejected</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>non_rejected <span class="ot">&lt;-</span> <span class="fu">which</span>(p_values <span class="sc">&gt;</span> <span class="fl">0.05</span>)</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>likelihoods <span class="ot">&lt;-</span> (non_rejected <span class="sc">-</span> <span class="dv">1</span>) <span class="co"># Since 0:100 corresponds to 0% to 100%</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a><span class="co"># The confidence interval is the range of these likelihoods</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>ci_lower <span class="ot">&lt;-</span> <span class="fu">min</span>(likelihoods)</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>ci_upper <span class="ot">&lt;-</span> <span class="fu">max</span>(likelihoods)</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Confidence interval: ["</span>, ci_lower, <span class="st">"%, "</span>, ci_upper, <span class="st">"%]</span><span class="sc">\n</span><span class="st">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Confidence interval: [ 31 %,  63 %]</code></pre>
+</div>
+</div>
+<p>Now lets think about from the set of all possible likelihoods (0% to 100% in increments of 1%) which of these likelihoods would we fail to reject the null hypothesis at the 95% confidence level. This will give us a confidence interval for the likelihood of heads based on our observed value of 15 heads out of 32 flips. We can see that we have a confidence interval above which includes the null hypothesis of 50% likelihood of heads.</p>
+</section>
+<section id="section-7" class="level4">
+<h4 class="anchored" data-anchor-id="section-7">1.2.4</h4>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">binom.test</span>(<span class="dv">15</span>, <span class="dv">32</span>, <span class="dv">15</span> <span class="sc">/</span> <span class="dv">32</span>, <span class="at">alternative =</span> <span class="st">"two.sided"</span>)<span class="sc">$</span>conf.int</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Confidence interval: ["</span>, <span class="fu">round</span>(res[<span class="dv">1</span>], <span class="dv">3</span>) <span class="sc">*</span> <span class="dv">100</span>, <span class="st">"%, "</span>, <span class="fu">round</span>(res[<span class="dv">2</span>], <span class="dv">3</span>) <span class="sc">*</span> <span class="dv">100</span>, <span class="st">"%]</span><span class="sc">\n</span><span class="st">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Confidence interval: [ 29.1 %,  65.3 %]</code></pre>
+</div>
+</div>
+<p>we see that our non-rejection region confidence interval from the 15 heads out of 32 flips above which is very similar to the confidence interval we calculated given all probabilites. Why is that the case well 15/32 = 0.46875 which is very close to 50% so we would expect the confidence intervals to be similar.</p>
+</section>
+</section>
+<section id="conducting-hypothesis-testing-against-a-discrete-null-distribution." class="level3">
+<h3 class="anchored" data-anchor-id="conducting-hypothesis-testing-against-a-discrete-null-distribution.">1.3: Conducting hypothesis testing against a discrete null distribution.</h3>
+<section id="section-8" class="level4">
+<h4 class="anchored" data-anchor-id="section-8">1.3.1</h4>
+<section id="a-4" class="level5">
+<h5 class="anchored" data-anchor-id="a-4">1.3.1.a</h5>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co"># a. Create a function</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="co"># with parameter n that i. generates a dataframe of n people and their respective monthly claims (0, 1 or 2 according to the</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="co"># probabilities outlined above) using sample ii. calculates and stores the sum of these claims</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 1.3.1 a)</span></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>generate_dat <span class="ot">&lt;-</span> <span class="cf">function</span>(n) {</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>    claims <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">2</span>, n, <span class="at">replace =</span> <span class="cn">TRUE</span>, <span class="at">prob =</span> <span class="fu">c</span>(<span class="fl">0.97</span>, <span class="fl">0.02</span>, <span class="fl">0.01</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>        <span class="fu">as.data.frame</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>        <span class="fu">summarise</span>(<span class="at">claims =</span> <span class="fu">sum</span>(.))</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(claims)</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>months <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">10000</span>, <span class="cf">function</span>(x) <span class="fu">generate_dat</span>(<span class="dv">100</span>)))</span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>months<span class="sc">$</span>month <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10000</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section>
+<section id="b-4" class="level5">
+<h5 class="anchored" data-anchor-id="b-4">1.3.1.b</h5>
+<p>We know have the below dataframe of 10,000 months and their respective claims.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(<span class="fu">head</span>(months, <span class="dv">10</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: right;">claims</th>
+<th style="text-align: right;">month</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">10</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</section>
+<section id="section-9" class="level4">
+<h4 class="anchored" data-anchor-id="section-9">1.3.2</h4>
+<section id="a-5" class="level5">
+<h5 class="anchored" data-anchor-id="a-5">1.3.2.a</h5>
+<p>So we want to think about what our average month is which should be just be the average of the 10,000 simulated months. The null hypothesis would be that the number of claims in July 2023 is not significantly different from this average ##### 1.3.2.b</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># So we can go about this in two ways - simulation or normal approximation</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="co"># First we can look at the distribution of claims across the 10,000 simulated months</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>baseplot <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(<span class="at">data =</span> <span class="fu">as.data.frame</span>(months), <span class="fu">aes</span>(<span class="at">x =</span> claims)) <span class="sc">+</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_bar</span>(<span class="at">fill =</span> <span class="st">"darkgrey"</span>, <span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>        <span class="at">title =</span> <span class="st">"Distribution of Claims in 10,000 Simulated Months"</span>,</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">x =</span> <span class="st">"Number of Claims"</span>, <span class="at">y =</span> <span class="st">"Frequency"</span></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_minimal</span>()</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>baseplot</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="ps1_sager_files/figure-html/unnamed-chunk-20-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>We can see that the distribution is roughly normal so we can use a normal approximation to find the critical values for a 95% confidence interval But below when we fit a normal distribution to the data we can see that it is not a perfect fit we have a bit of skewness. Which makes sense when we compare the difference in computed p-values below.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co"># We can see that the distribution is roughly normal so we can use a normal approximation to find the critical values for a 95% confidence interval</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>observed <span class="ot">&lt;-</span> <span class="dv">8</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>mean_freq <span class="ot">&lt;-</span> <span class="fu">mean</span>(months<span class="sc">$</span>claims)</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>sd_freq <span class="ot">&lt;-</span> <span class="fu">sd</span>(months<span class="sc">$</span>claims)</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>critical_values <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">round</span>(mean_freq <span class="sc">+</span> <span class="fl">1.96</span> <span class="sc">*</span> sd_freq, <span class="dv">0</span>))</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Little helper df for shading the critical region</span></span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>critical_df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">xmin =</span> <span class="fu">round</span>(critical_values[<span class="dv">1</span>], <span class="dv">0</span>), <span class="at">xmax =</span> <span class="dv">20</span>, <span class="at">ymin =</span> <span class="dv">0</span>, <span class="at">ymax =</span> <span class="dv">2000</span>)</span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>norm_p <span class="ot">&lt;-</span> <span class="fu">pnorm</span>(observed, <span class="at">mean =</span> mean_freq, <span class="at">sd =</span> sd_freq, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (norm_p <span class="sc">&lt;</span> <span class="fl">0.05</span>) {</span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">cat</span>(<span class="st">"Reject null hypothesis given normal approximation</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">cat</span>(<span class="st">"Fail to reject null hypothesis given normal approximation P-value: "</span>, norm_p, <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Reject null hypothesis given normal approximation</code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Add back to baseplot</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>baseplot <span class="sc">+</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_rect</span>(<span class="at">data =</span> critical_df, <span class="fu">aes</span>(</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>        <span class="at">xmin =</span> xmin, <span class="at">xmax =</span> xmax, <span class="at">ymin =</span> ymin,</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>        <span class="at">ymax =</span> ymax</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>    ), <span class="at">inherit.aes =</span> <span class="cn">FALSE</span>, <span class="at">alpha =</span> <span class="fl">0.4</span>, <span class="at">fill =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_bar</span>(<span class="at">fill =</span> <span class="st">"darkgrey"</span>, <span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_vline</span>(</span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>        <span class="at">xintercept =</span> <span class="fu">round</span>(critical_values[<span class="dv">1</span>], <span class="dv">0</span>), <span class="at">color =</span> <span class="st">"red"</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>,</span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>        <span class="at">linewidth =</span> <span class="dv">1</span></span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stat_function</span>(</span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a>        <span class="at">fun =</span> <span class="cf">function</span>(x) {</span>
+<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a>            <span class="fu">dnorm</span>(x, <span class="at">mean =</span> mean_freq, <span class="at">sd =</span> sd_freq) <span class="sc">*</span></span>
+<span id="cb30-15"><a href="#cb30-15" aria-hidden="true" tabindex="-1"></a>                <span class="fu">length</span>(months<span class="sc">$</span>claims) <span class="sc">*</span> <span class="fu">diff</span>(<span class="fu">range</span>(months<span class="sc">$</span>claims)) <span class="sc">/</span> <span class="dv">20</span></span>
+<span id="cb30-16"><a href="#cb30-16" aria-hidden="true" tabindex="-1"></a>        }, <span class="co"># scaling factor</span></span>
+<span id="cb30-17"><a href="#cb30-17" aria-hidden="true" tabindex="-1"></a>        <span class="at">color =</span> <span class="st">"black"</span>, <span class="at">linewidth =</span> <span class="dv">1</span></span>
+<span id="cb30-18"><a href="#cb30-18" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
+<span id="cb30-19"><a href="#cb30-19" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_minimal</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="ps1_sager_files/figure-html/unnamed-chunk-21-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co"># This would lead us to fail to reject the null hypothesis as our observed value of 8 claims is less than our critical value of 9 claims. However we can see that our normal approximation is not perfect so we can also do this via simulation.</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="co"># We can simply calculate the p-value as the proportion of months with claims greater than or equal to 8</span></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>p_value <span class="ot">&lt;-</span> <span class="fu">mean</span>(months<span class="sc">$</span>claims <span class="sc">&gt;=</span> <span class="dv">8</span>)</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Now we can see our rejection region given simulation)</span></span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Simply all possible values of claims</span></span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>ks <span class="ot">&lt;-</span> <span class="dv">0</span><span class="sc">:</span><span class="fu">max</span>(months<span class="sc">$</span>claims)</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Now do what we did to fine the p-val for each possible value of claims</span></span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>upper_tail_probs <span class="ot">&lt;-</span> <span class="fu">sapply</span>(ks, <span class="cf">function</span>(k) <span class="fu">mean</span>(months<span class="sc">$</span>claims <span class="sc">&gt;=</span> k))</span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>critical_k <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="fu">any</span>(upper_tail_probs <span class="sc">&lt;=</span> <span class="fl">0.05</span>)) ks[<span class="fu">which</span>(upper_tail_probs <span class="sc">&lt;=</span> <span class="fl">0.05</span>)[<span class="dv">1</span>]] <span class="cf">else</span> <span class="cn">NA</span></span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (p_value <span class="sc">&lt;</span> <span class="fl">0.05</span>) {</span>
+<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">cat</span>(<span class="st">"Reject null hypothesis given simulation</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb31-14"><a href="#cb31-14" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb31-15"><a href="#cb31-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">cat</span>(<span class="st">"Fail to reject null hypothesis given simulation P-value: "</span>, p_value, <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb31-16"><a href="#cb31-16" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Fail to reject null hypothesis given simulation P-value:  0.0869 </code></pre>
+</div>
+</div>
+</section>
+<section id="c-3" class="level5">
+<h5 class="anchored" data-anchor-id="c-3">1.3.2.c</h5>
+<p>So we went about this in two ways - simulation and normal approximation. We see that given both methods we would fail to reject the null hypothesis that the number of claims in July 2023 is not significantly greater than the average month (it makes sense to only test one side as we are only concerned with whether the number of claims is significantly greater than the average month). We do of course have slight difference in the p-values given the two methods but both are greater than our alpha of 0.05. P-values: Normal Approximation: 0.0463791, Simulation: 0.0869. This difference is due to the fact that the distribution of claims is not perfectly normal as we saw above.</p>
+</section>
+</section>
+<section id="section-10" class="level4">
+<h4 class="anchored" data-anchor-id="section-10">1.3.3</h4>
+<p>Now we do the same thing but now we are testing if the number of claims 10 in August 2023 is significantly greater from the average month.</p>
+<section id="a-and-b" class="level5">
+<h5 class="anchored" data-anchor-id="a-and-b">1.3.3.a and b</h5>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Normal approximation</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>p_norm <span class="ot">&lt;-</span> <span class="fu">pnorm</span>(<span class="dv">10</span>, <span class="at">mean =</span> mean_freq, <span class="at">sd =</span> sd_freq, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>type2_norm <span class="ot">&lt;-</span> <span class="fu">pnorm</span>(critical_k, <span class="at">mean =</span> <span class="dv">10</span>, <span class="at">sd =</span> sd_freq) <span class="co"># continuity correction</span></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>power_norm <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">-</span> type2_norm</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Simulation approximation</span></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>p_sim <span class="ot">&lt;-</span> <span class="fu">mean</span>(months<span class="sc">$</span>claims <span class="sc">&gt;=</span> <span class="dv">10</span>)</span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>X_alt <span class="ot">&lt;-</span> months<span class="sc">$</span>claims <span class="sc">+</span> (<span class="dv">10</span> <span class="sc">-</span> <span class="fu">mean</span>(months<span class="sc">$</span>claims))</span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>type2_sim <span class="ot">&lt;-</span> <span class="fu">mean</span>(X_alt <span class="sc">&lt;</span> critical_k)</span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>power_sim <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">-</span> type2_sim</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section>
+</section>
+<section id="section-11" class="level4">
+<h4 class="anchored" data-anchor-id="section-11">1.3.4</h4>
+<p>We again see some difference in the p-values given the two methods but both are less than our alpha of 0.05. P-values: Normal Approximation: 0.0060437, Simulation: 0.0234. This difference is again due to the fact that the distribution of claims is not perfectly normal as we saw above. We would reject the null hypothesis that the number of claims in August 2023 is not significantly greater than the average month. Meaning we have evidence to suggest fraud. But the strength of this evidence is different given the two methods. A normal approximation gives us a p-value of 0.0060437 while the simulation gives us a p-value of 0.0234. We can think of this p-values as our chances of being fired as this is the likilihood of seeing 10 or more claims in a month given the null hypothesis is true. If we take the more conservative p-value of 0.0234 we can see that there is about a 2% chance of being fired given the null hypothesis is true. Or in plain english we have about a 2% chance of being fired because the private investigator will always find the truth so it will always just be the p-value under the null that we say its fraud when it’s not. Then for the chances of losing our job we are thinking about the type-2 error of the test which in this case is 0.3036 meaning the probs that we say no fraud given that this value is actually fraudlent. With about a 30% chance that we would mistakenly say no fraud when it is actually fraudlent. Given the cost is so high for option two and we have strong evidence that the number of claims is significantly greater than the average month I would say we should say its fraudlent.</p>
+</section>
+</section>
+</section>
+<section id="problem-2-the-value-of-statistical-evidence" class="level2">
+<h2 class="anchored" data-anchor-id="problem-2-the-value-of-statistical-evidence">Problem 2: The Value of Statistical Evidence</h2>
+<section id="discussing-the-value-of-statistical-evidence." class="level3">
+<h3 class="anchored" data-anchor-id="discussing-the-value-of-statistical-evidence.">2.1: Discussing the value of statistical evidence.</h3>
+<p>A research study reports that an educational intervention increased test scores by 0.75 standard deviations (about 6 GRE points), with a p-value of 0.01. (20 points in total, 4 points for each question)</p>
+<section id="section-12" class="level4">
+<h4 class="anchored" data-anchor-id="section-12">2.1.1</h4>
+<p>The probability that the intervention actually increases test scores at all is quite high. Given the p-value of 0.01, we can say that there is strong evidence against the null hypothesis that the intervention has no effect on test scores. However, a p-value does not directly tell us the probability that the intervention is effective; it only tells us how likely we would be to observe such an effect if the null hypothesis were true. To estimate the probability that the intervention actually increases test scores, we would need to consider prior information about similar interventions and use Bayesian methods to update our beliefs based on the observed data. We can use some of the information that we were provided to do this. Fist however a couple key assumptions: * We can have high or low prior that this effect is plausible * As the problem currently stands we have no reason to believe the intervention would not be a reasonable one.</p>
+<p>Now to show this take two priors one that is very skeptical of the intervention and one that is more optimistic. We can then see how these priors affect our posterior beliefs about the effectiveness of the intervention given the observed data.</p>
+</section>
+<section id="section-13" class="level4">
+<h4 class="anchored" data-anchor-id="section-13">2.1.2</h4>
+<p>Again the p-value of 0.01 suggests strong evidence against the null hypothesis, but it does not directly provide the probability of the effect size being exactly 0.75 SDs. Instead it simply tells us something about the magnitude of difference between null and alternative distributions. Therefore it is actually almost certain that the effect is not perfectly .75 SD.</p>
+</section>
+<section id="section-14" class="level4">
+<h4 class="anchored" data-anchor-id="section-14">2.1.3</h4>
+<p>We should take this evidence as suggestive but not conclusive. A p-value of 0.01 indicates that the observed effect is unlikely to have occurred by chance if the null hypothesis were true. However, it does not provide information its replicability. Though a change of 6 GRE points is something that we could consider policy realivant. We would need to consider other factors such as the study design, sample size, and potential biases before drawing strong conclusions about the effectiveness of the intervention. #### 2.1.4 Yes of course our confidence in the result should be effected by this information. We would greatly reduce our prior of any effect given that the intervention seems like junk. This would shrink our posterior probability or in other words our belief that this actually had a effect given the data. So I would change my answer to q1 to say that the probability that the intervention actually increases test scores at all is quite low and our result is probably due to sampling varation.</p>
+</section>
+</section>
+<section id="simulating-the-replication-crisis." class="level3">
+<h3 class="anchored" data-anchor-id="simulating-the-replication-crisis.">2.2: Simulating the replication crisis.</h3>
+<section id="section-15" class="level4">
+<h4 class="anchored" data-anchor-id="section-15">2.2.1</h4>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Replication crisis simulation</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Set up function</span></span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>sim_study <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">p_true =</span> <span class="fl">0.05</span>, <span class="at">effect_max =</span> <span class="fl">0.1</span>, <span class="at">alpha =</span> <span class="fl">0.05</span>) {</span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Determine if true effect exists</span></span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>    true <span class="ot">&lt;-</span> <span class="fu">runif</span>(<span class="dv">1</span>) <span class="sc">&lt;</span> p_true</span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>    effect <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(true <span class="sc">==</span> <span class="dv">1</span>, <span class="fu">runif</span>(<span class="dv">1</span>, <span class="dv">0</span>, effect_max), <span class="dv">0</span>)</span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Sample size varies</span></span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>    n <span class="ot">&lt;-</span> <span class="fu">ceiling</span>(<span class="fu">runif</span>(<span class="dv">1</span>, <span class="dv">100</span>, <span class="dv">1000</span>))</span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a>    pass <span class="ot">&lt;-</span> <span class="fu">runif</span>(n) <span class="sc">+</span> effect <span class="sc">&gt;</span> <span class="fl">0.5</span></span>
+<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a>    successes <span class="ot">&lt;-</span> <span class="fu">sum</span>(pass)</span>
+<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a>    failures <span class="ot">&lt;-</span> n <span class="sc">-</span> successes</span>
+<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a>    p_val <span class="ot">&lt;-</span> <span class="fu">binom.test</span>(successes, n, <span class="at">p =</span> <span class="fl">0.5</span>)<span class="sc">$</span>p.value</span>
+<span id="cb34-14"><a href="#cb34-14" aria-hidden="true" tabindex="-1"></a>    significant <span class="ot">&lt;-</span> p_val <span class="sc">&lt;</span> alpha</span>
+<span id="cb34-15"><a href="#cb34-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="fu">c</span>(<span class="at">true =</span> <span class="fu">as.numeric</span>(true), <span class="at">significant =</span> <span class="fu">as.numeric</span>(significant)))</span>
+<span id="cb34-16"><a href="#cb34-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb34-17"><a href="#cb34-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-18"><a href="#cb34-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Set up helper function to run multiple sims and compute table</span></span>
+<span id="cb34-19"><a href="#cb34-19" aria-hidden="true" tabindex="-1"></a>run_sims <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">p_true =</span> <span class="fl">0.05</span>, <span class="at">reps =</span> <span class="dv">10000</span>, <span class="at">alpha =</span> <span class="fl">0.05</span>) {</span>
+<span id="cb34-20"><a href="#cb34-20" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Run sim rep times</span></span>
+<span id="cb34-21"><a href="#cb34-21" aria-hidden="true" tabindex="-1"></a>    sims <span class="ot">&lt;-</span> <span class="fu">replicate</span>(reps, <span class="fu">sim_study</span>(<span class="at">p_true =</span> p_true, <span class="at">alpha =</span> alpha))</span>
+<span id="cb34-22"><a href="#cb34-22" aria-hidden="true" tabindex="-1"></a>    sims_df <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">t</span>(sims)) <span class="co"># Transpose for easier handling</span></span>
+<span id="cb34-23"><a href="#cb34-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-24"><a href="#cb34-24" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Compute table</span></span>
+<span id="cb34-25"><a href="#cb34-25" aria-hidden="true" tabindex="-1"></a>    p_sig <span class="ot">&lt;-</span> <span class="fu">mean</span>(sims_df<span class="sc">$</span>significant)</span>
+<span id="cb34-26"><a href="#cb34-26" aria-hidden="true" tabindex="-1"></a>    p_sig_given_true <span class="ot">&lt;-</span> <span class="fu">mean</span>(sims_df<span class="sc">$</span>significant[sims_df<span class="sc">$</span>true <span class="sc">==</span> <span class="dv">1</span>])</span>
+<span id="cb34-27"><a href="#cb34-27" aria-hidden="true" tabindex="-1"></a>    p_not_sig_given_not_true <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="sc">!</span>sims_df<span class="sc">$</span>significant[sims_df<span class="sc">$</span>true <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb34-28"><a href="#cb34-28" aria-hidden="true" tabindex="-1"></a>    p_not_sig_given_true <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="sc">!</span>sims_df<span class="sc">$</span>significant[sims_df<span class="sc">$</span>true <span class="sc">==</span> <span class="dv">1</span>])</span>
+<span id="cb34-29"><a href="#cb34-29" aria-hidden="true" tabindex="-1"></a>    p_sig_given_not_true <span class="ot">&lt;-</span> <span class="fu">mean</span>(sims_df<span class="sc">$</span>significant[sims_df<span class="sc">$</span>true <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb34-30"><a href="#cb34-30" aria-hidden="true" tabindex="-1"></a>    p_not_true_given_sig <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="sc">!</span>sims_df<span class="sc">$</span>true[sims_df<span class="sc">$</span>significant <span class="sc">==</span> <span class="dv">1</span>])</span>
+<span id="cb34-31"><a href="#cb34-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-32"><a href="#cb34-32" aria-hidden="true" tabindex="-1"></a>    <span class="fu">data.frame</span>(</span>
+<span id="cb34-33"><a href="#cb34-33" aria-hidden="true" tabindex="-1"></a>        alpha,</span>
+<span id="cb34-34"><a href="#cb34-34" aria-hidden="true" tabindex="-1"></a>        <span class="at">p_true =</span> p_true,</span>
+<span id="cb34-35"><a href="#cb34-35" aria-hidden="true" tabindex="-1"></a>        p_sig,</span>
+<span id="cb34-36"><a href="#cb34-36" aria-hidden="true" tabindex="-1"></a>        p_sig_given_true,</span>
+<span id="cb34-37"><a href="#cb34-37" aria-hidden="true" tabindex="-1"></a>        p_not_sig_given_not_true,</span>
+<span id="cb34-38"><a href="#cb34-38" aria-hidden="true" tabindex="-1"></a>        p_not_sig_given_true,</span>
+<span id="cb34-39"><a href="#cb34-39" aria-hidden="true" tabindex="-1"></a>        p_sig_given_not_true,</span>
+<span id="cb34-40"><a href="#cb34-40" aria-hidden="true" tabindex="-1"></a>        p_not_true_given_sig</span>
+<span id="cb34-41"><a href="#cb34-41" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb34-42"><a href="#cb34-42" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb34-43"><a href="#cb34-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-44"><a href="#cb34-44" aria-hidden="true" tabindex="-1"></a><span class="co">#</span></span>
+<span id="cb34-45"><a href="#cb34-45" aria-hidden="true" tabindex="-1"></a>priors <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.10</span>, <span class="fl">0.25</span>, <span class="fl">0.50</span>, <span class="fl">0.95</span>)</span>
+<span id="cb34-46"><a href="#cb34-46" aria-hidden="true" tabindex="-1"></a>results <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(<span class="fu">lapply</span>(priors, run_sims))</span>
+<span id="cb34-47"><a href="#cb34-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-48"><a href="#cb34-48" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(results)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 4%">
+<col style="width: 5%">
+<col style="width: 5%">
+<col style="width: 13%">
+<col style="width: 20%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">alpha</th>
+<th style="text-align: right;">p_true</th>
+<th style="text-align: right;">p_sig</th>
+<th style="text-align: right;">p_sig_given_true</th>
+<th style="text-align: right;">p_not_sig_given_not_true</th>
+<th style="text-align: right;">p_not_sig_given_true</th>
+<th style="text-align: right;">p_sig_given_not_true</th>
+<th style="text-align: right;">p_not_true_given_sig</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">0.0706</td>
+<td style="text-align: right;">0.5427975</td>
+<td style="text-align: right;">0.9531562</td>
+<td style="text-align: right;">0.4572025</td>
+<td style="text-align: right;">0.0468438</td>
+<td style="text-align: right;">0.6317280</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0.0928</td>
+<td style="text-align: right;">0.5138067</td>
+<td style="text-align: right;">0.9547073</td>
+<td style="text-align: right;">0.4861933</td>
+<td style="text-align: right;">0.0452927</td>
+<td style="text-align: right;">0.4385776</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">0.1685</td>
+<td style="text-align: right;">0.5282211</td>
+<td style="text-align: right;">0.9558606</td>
+<td style="text-align: right;">0.4717789</td>
+<td style="text-align: right;">0.0441394</td>
+<td style="text-align: right;">0.1946588</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">0.2884</td>
+<td style="text-align: right;">0.5344105</td>
+<td style="text-align: right;">0.9588931</td>
+<td style="text-align: right;">0.4655895</td>
+<td style="text-align: right;">0.0411069</td>
+<td style="text-align: right;">0.0710818</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">0.95</td>
+<td style="text-align: right;">0.5090</td>
+<td style="text-align: right;">0.5326739</td>
+<td style="text-align: right;">0.9436620</td>
+<td style="text-align: right;">0.4673261</td>
+<td style="text-align: right;">0.0563380</td>
+<td style="text-align: right;">0.0055010</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="section-16" class="level4">
+<h4 class="anchored" data-anchor-id="section-16">2.2.2</h4>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>run_sims <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">p_true =</span> <span class="fl">0.05</span>, <span class="at">reps =</span> <span class="dv">10000</span>, <span class="at">alpha =</span> <span class="fl">0.05</span>) {</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Run sim rep times</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>    sims <span class="ot">&lt;-</span> <span class="fu">replicate</span>(reps, <span class="fu">sim_study</span>(<span class="at">p_true =</span> p_true, <span class="at">alpha =</span> alpha))</span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>    sims_df <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">t</span>(sims)) <span class="co"># Transpose for easier handling</span></span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Compute table</span></span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>    p_sig <span class="ot">&lt;-</span> <span class="fu">mean</span>(sims_df<span class="sc">$</span>significant)</span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>    p_sig_given_true <span class="ot">&lt;-</span> <span class="fu">mean</span>(sims_df<span class="sc">$</span>significant[sims_df<span class="sc">$</span>true <span class="sc">==</span> <span class="dv">1</span>])</span>
+<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a>    p_not_sig_given_not_true <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="sc">!</span>sims_df<span class="sc">$</span>significant[sims_df<span class="sc">$</span>true <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a>    p_not_sig_given_true <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="sc">!</span>sims_df<span class="sc">$</span>significant[sims_df<span class="sc">$</span>true <span class="sc">==</span> <span class="dv">1</span>])</span>
+<span id="cb35-11"><a href="#cb35-11" aria-hidden="true" tabindex="-1"></a>    p_sig_given_not_true <span class="ot">&lt;-</span> <span class="fu">mean</span>(sims_df<span class="sc">$</span>significant[sims_df<span class="sc">$</span>true <span class="sc">==</span> <span class="dv">0</span>])</span>
+<span id="cb35-12"><a href="#cb35-12" aria-hidden="true" tabindex="-1"></a>    p_not_true_given_sig <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="sc">!</span>sims_df<span class="sc">$</span>true[sims_df<span class="sc">$</span>significant <span class="sc">==</span> <span class="dv">1</span>])</span>
+<span id="cb35-13"><a href="#cb35-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-14"><a href="#cb35-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">data.frame</span>(</span>
+<span id="cb35-15"><a href="#cb35-15" aria-hidden="true" tabindex="-1"></a>        alpha,</span>
+<span id="cb35-16"><a href="#cb35-16" aria-hidden="true" tabindex="-1"></a>        <span class="at">p_true =</span> p_true,</span>
+<span id="cb35-17"><a href="#cb35-17" aria-hidden="true" tabindex="-1"></a>        p_sig,</span>
+<span id="cb35-18"><a href="#cb35-18" aria-hidden="true" tabindex="-1"></a>        p_sig_given_true,</span>
+<span id="cb35-19"><a href="#cb35-19" aria-hidden="true" tabindex="-1"></a>        p_not_sig_given_not_true,</span>
+<span id="cb35-20"><a href="#cb35-20" aria-hidden="true" tabindex="-1"></a>        p_not_sig_given_true,</span>
+<span id="cb35-21"><a href="#cb35-21" aria-hidden="true" tabindex="-1"></a>        p_sig_given_not_true,</span>
+<span id="cb35-22"><a href="#cb35-22" aria-hidden="true" tabindex="-1"></a>        p_not_true_given_sig</span>
+<span id="cb35-23"><a href="#cb35-23" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb35-24"><a href="#cb35-24" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb35-25"><a href="#cb35-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-26"><a href="#cb35-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-27"><a href="#cb35-27" aria-hidden="true" tabindex="-1"></a>priors <span class="ot">&lt;-</span> <span class="fu">c</span>(.<span class="dv">9999</span>, .<span class="dv">999</span>, .<span class="dv">99</span>, <span class="fl">0.95</span>, <span class="fl">0.90</span>, .<span class="dv">75</span>, <span class="fl">0.50</span>)</span>
+<span id="cb35-28"><a href="#cb35-28" aria-hidden="true" tabindex="-1"></a>results <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(<span class="fu">lapply</span>(priors, <span class="cf">function</span>(p) <span class="fu">run_sims</span>(<span class="at">alpha =</span> <span class="dv">1</span> <span class="sc">-</span> p)))</span>
+<span id="cb35-29"><a href="#cb35-29" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(results)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 5%">
+<col style="width: 5%">
+<col style="width: 5%">
+<col style="width: 13%">
+<col style="width: 19%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">alpha</th>
+<th style="text-align: right;">p_true</th>
+<th style="text-align: right;">p_sig</th>
+<th style="text-align: right;">p_sig_given_true</th>
+<th style="text-align: right;">p_not_sig_given_not_true</th>
+<th style="text-align: right;">p_not_sig_given_true</th>
+<th style="text-align: right;">p_sig_given_not_true</th>
+<th style="text-align: right;">p_not_true_given_sig</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.0001</td>
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">0.0084</td>
+<td style="text-align: right;">0.1700820</td>
+<td style="text-align: right;">0.9998949</td>
+<td style="text-align: right;">0.8299180</td>
+<td style="text-align: right;">0.0001051</td>
+<td style="text-align: right;">0.0119048</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.0010</td>
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">0.0143</td>
+<td style="text-align: right;">0.2786885</td>
+<td style="text-align: right;">0.9992641</td>
+<td style="text-align: right;">0.7213115</td>
+<td style="text-align: right;">0.0007359</td>
+<td style="text-align: right;">0.0489510</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.0100</td>
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">0.0284</td>
+<td style="text-align: right;">0.4060000</td>
+<td style="text-align: right;">0.9914737</td>
+<td style="text-align: right;">0.5940000</td>
+<td style="text-align: right;">0.0085263</td>
+<td style="text-align: right;">0.2852113</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.0500</td>
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">0.0749</td>
+<td style="text-align: right;">0.5758755</td>
+<td style="text-align: right;">0.9522454</td>
+<td style="text-align: right;">0.4241245</td>
+<td style="text-align: right;">0.0477546</td>
+<td style="text-align: right;">0.6048064</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.1000</td>
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">0.1187</td>
+<td style="text-align: right;">0.5900735</td>
+<td style="text-align: right;">0.9084179</td>
+<td style="text-align: right;">0.4099265</td>
+<td style="text-align: right;">0.0915821</td>
+<td style="text-align: right;">0.7295703</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.2500</td>
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">0.2516</td>
+<td style="text-align: right;">0.7264957</td>
+<td style="text-align: right;">0.7717163</td>
+<td style="text-align: right;">0.2735043</td>
+<td style="text-align: right;">0.2282837</td>
+<td style="text-align: right;">0.8648649</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.5000</td>
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">0.4727</td>
+<td style="text-align: right;">0.8475992</td>
+<td style="text-align: right;">0.5461611</td>
+<td style="text-align: right;">0.1524008</td>
+<td style="text-align: right;">0.4538389</td>
+<td style="text-align: right;">0.9141104</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>From the two tables above we can see cleary that the choice of <span class="math inline">\(\alpha\)</span> dramatically shifts how trustworthy published “significant” findings are. With a very strict threshold <span class="math inline">\((\alpha = 0.001)\)</span>, only about 1 percent of studies came out significant, but when they did, they were far more likely to represent a real effect. By contrast, at the conventional cutoff of α = 0.05, roughly 7 percent of studies flagged significance, but a majority—about 60 percent—of these results were actually false positives. Now this make intutive sense but the other interesting aspect is how the “plausibility” of a given effect –in our model <span class="math inline">\(P(\text{significant})\)</span>– changes drastically <span class="math inline">\(P(\text{not true} \mid \text{significant})\)</span>. In plain language, the more likely our true effects exists the less likely we are to have flase positives. This is why we should think hard about what theory we are testing before we test it and why or why not we think it to be plausible otherwise we are just fishing for significance.</p>
+</section>
+</section>
+</section>
+<section id="problem-3-generalizing-the-hypothesis-testing-framework" class="level2">
+<h2 class="anchored" data-anchor-id="problem-3-generalizing-the-hypothesis-testing-framework">Problem 3: Generalizing the Hypothesis-Testing Framework</h2>
+<section id="conducting-hypothesis-testing-in-a-continuous-distribution." class="level3">
+<h3 class="anchored" data-anchor-id="conducting-hypothesis-testing-in-a-continuous-distribution.">3.1: Conducting hypothesis testing in a continuous distribution.</h3>
+<section id="section-17" class="level4">
+<h4 class="anchored" data-anchor-id="section-17">3.1.1</h4>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>gen_samp <span class="ot">&lt;-</span> <span class="cf">function</span>(n, mu, sd) {</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>   draw <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="at">mean =</span> mu, <span class="at">sd =</span> sd)</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>   <span class="fu">return</span>(<span class="fu">mean</span>(draw))</span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a><span class="co">#test</span></span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a><span class="fu">gen_samp</span>(<span class="dv">1000</span>, <span class="dv">1</span>, <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1.026862</code></pre>
+</div>
+</div>
+</section>
+<section id="section-18" class="level4">
+<h4 class="anchored" data-anchor-id="section-18">3.1.2</h4>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 3.1.2.a</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Here are your random numbers:</span></span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 59    </span></span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Timestamp: 2025-10-01 19:36:41 UTC</span></span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>sim <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">10000</span>, <span class="cf">function</span>(x) <span class="fu">gen_samp</span>(<span class="dv">59</span>, <span class="dv">177</span>, <span class="dv">7</span>))</span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>sim <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">do.call</span>(rbind, sim))</span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Make two cols </span></span>
+<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(sim) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"sim_men"</span>)</span>
+<span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a>sim<span class="sc">$</span>id <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(sim)</span>
+<span id="cb38-10"><a href="#cb38-10" aria-hidden="true" tabindex="-1"></a><span class="co"># 3.1.2.b</span></span>
+<span id="cb38-11"><a href="#cb38-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot the distribution of your sampling distribution sim_men, and add vertical bars</span></span>
+<span id="cb38-12"><a href="#cb38-12" aria-hidden="true" tabindex="-1"></a><span class="co"># to represent the critical values for a hypothesis test of 95% confidence</span></span>
+<span id="cb38-13"><a href="#cb38-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-14"><a href="#cb38-14" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="at">data =</span> sim, <span class="fu">aes</span>(<span class="at">x =</span> sim_men)) <span class="sc">+</span></span>
+<span id="cb38-15"><a href="#cb38-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.5</span>, <span class="at">fill =</span> <span class="st">"darkgrey"</span>, <span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb38-16"><a href="#cb38-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(</span>
+<span id="cb38-17"><a href="#cb38-17" aria-hidden="true" tabindex="-1"></a>        <span class="at">title =</span> <span class="st">"Distribution of Sample Means (n=59, mu=177, sd=7)"</span>,</span>
+<span id="cb38-18"><a href="#cb38-18" aria-hidden="true" tabindex="-1"></a>        <span class="at">x =</span> <span class="st">"Sample Mean"</span>, <span class="at">y =</span> <span class="st">"Frequency"</span></span>
+<span id="cb38-19"><a href="#cb38-19" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
+<span id="cb38-20"><a href="#cb38-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb38-21"><a href="#cb38-21" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">177</span> <span class="sc">+</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">1.96</span>, <span class="fl">1.96</span>) <span class="sc">*</span> (<span class="dv">7</span> <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="dv">59</span>)), <span class="at">color =</span> <span class="st">"red"</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="ps1_sager_files/figure-html/unnamed-chunk-26-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="section-19" class="level4">
+<h4 class="anchored" data-anchor-id="section-19">3.1.3</h4>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">gen_samp</span>(<span class="dv">59</span>, <span class="dv">179</span>, <span class="dv">7</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section>
+<section id="section-20" class="level4">
+<h4 class="anchored" data-anchor-id="section-20">3.1.4</h4>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 3.1.4.</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate the p-value for your observed value of 180 we already know that it is above our critical value so we will reject the null hypothesis</span></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>z_score <span class="ot">&lt;-</span> (res <span class="sc">-</span> <span class="dv">177</span>) <span class="sc">/</span> (<span class="dv">7</span> <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="dv">59</span>))</span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>p_value <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">pnorm</span>(<span class="fu">abs</span>(z_score)))</span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>p_value</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.3442236</code></pre>
+</div>
+</div>
+<p>Given the p-value of 0.3442236, we would fail to reject the null hypothesis that the average height of 177.8619769 comes from our null distribution with mean 177 and standard deviation 7. This is because the p-value is greater than our alpha level of 0.05.</p>
+</section>
+<section id="section-21" class="level4">
+<h4 class="anchored" data-anchor-id="section-21">3.1.5</h4>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Helper function</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>calculate_test <span class="ot">&lt;-</span> <span class="cf">function</span>(mu, sd, n) {</span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Set as other distribution</span></span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>    sample_mean <span class="ot">&lt;-</span> <span class="fu">gen_samp</span>(<span class="dv">59</span>, <span class="dv">179</span>, <span class="dv">7</span>)</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Two-sided z-test</span></span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>    z_score <span class="ot">&lt;-</span> (sample_mean <span class="sc">-</span> mu) <span class="sc">/</span> (sd <span class="sc">/</span> <span class="fu">sqrt</span>(n))</span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>    p_value <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">pnorm</span>(<span class="fu">abs</span>(z_score)))</span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(p_value)</span>
+<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb42-10"><a href="#cb42-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-11"><a href="#cb42-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Run this process 1,000 times</span></span>
+<span id="cb42-12"><a href="#cb42-12" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">1000</span>, <span class="cf">function</span>(x) <span class="fu">calculate_test</span>(<span class="dv">177</span>, <span class="dv">7</span>, <span class="dv">59</span>))</span>
+<span id="cb42-13"><a href="#cb42-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-14"><a href="#cb42-14" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">do.call</span>(rbind, res))</span>
+<span id="cb42-15"><a href="#cb42-15" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">rename</span>(res, <span class="at">p_value =</span> V1) <span class="sc">%&gt;%</span></span>
+<span id="cb42-16"><a href="#cb42-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">significant =</span> p_value <span class="sc">&lt;</span> <span class="fl">0.05</span>)</span>
+<span id="cb42-17"><a href="#cb42-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-18"><a href="#cb42-18" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(res<span class="sc">$</span>significant)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+FALSE  TRUE 
+  388   612 </code></pre>
+</div>
+</div>
+<p>The power of our test is 0.612, meaning that we would correctly reject the null hypothesis about 61% of the time when it is actually false. This is because we are testing against a distribution that is quite close so our power is lower than it would be with a further distribution.</p>
+</section>
+<section id="section-22" class="level4">
+<h4 class="anchored" data-anchor-id="section-22">3.1.6</h4>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Once by hand </span></span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">gen_samp</span>(<span class="dv">59</span>, <span class="dv">165</span>, <span class="dv">7</span>)</span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>z_score <span class="ot">&lt;-</span> (res <span class="sc">-</span> <span class="dv">177</span>) <span class="sc">/</span> (<span class="dv">7</span> <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="dv">59</span>))</span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>p_value <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">pnorm</span>(<span class="fu">abs</span>(z_score)))</span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>p_value</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0</code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Helper function</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>calculate_test <span class="ot">&lt;-</span> <span class="cf">function</span>(mu, sd, n) {</span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Set as other distribution</span></span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>    sample_mean <span class="ot">&lt;-</span> <span class="fu">gen_samp</span>(<span class="dv">59</span>, <span class="dv">165</span>, <span class="dv">7</span>)</span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Two-sided z-test</span></span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a>    z_score <span class="ot">&lt;-</span> (sample_mean <span class="sc">-</span> mu) <span class="sc">/</span> (sd <span class="sc">/</span> <span class="fu">sqrt</span>(n))</span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a>    p_value <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">pnorm</span>(<span class="fu">abs</span>(z_score)))</span>
+<span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(p_value)</span>
+<span id="cb46-9"><a href="#cb46-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb46-10"><a href="#cb46-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-11"><a href="#cb46-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Run this process 1,000 times</span></span>
+<span id="cb46-12"><a href="#cb46-12" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">1000</span>, <span class="cf">function</span>(x) <span class="fu">calculate_test</span>(<span class="dv">177</span>, <span class="dv">7</span>, <span class="dv">59</span>))</span>
+<span id="cb46-13"><a href="#cb46-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-14"><a href="#cb46-14" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">do.call</span>(rbind, res))</span>
+<span id="cb46-15"><a href="#cb46-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-16"><a href="#cb46-16" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">rename</span>(res, <span class="at">p_value =</span> V1) <span class="sc">%&gt;%</span></span>
+<span id="cb46-17"><a href="#cb46-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">significant =</span> p_value <span class="sc">&lt;</span> <span class="fl">0.05</span>)</span>
+<span id="cb46-18"><a href="#cb46-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-19"><a href="#cb46-19" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(res<span class="sc">$</span>significant)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+TRUE 
+1000 </code></pre>
+</div>
+</div>
+<p>Unsurprisingly the power of our test is much higher at 1 when testing against a distribution that is further away. This makes sense as it is easier to distinguish between the two distributions when they are further apart. We reject our null hypothesis both within our simulation and by hand as our p-value of 0 is less than our alpha level of 0.05.</p>
+</section>
+<section id="section-23" class="level4">
+<h4 class="anchored" data-anchor-id="section-23">3.1.7</h4>
+<p>First lets</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Helper function</span></span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>calculate_lit_exag <span class="ot">&lt;-</span> <span class="cf">function</span>(mu, sd, n) {</span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Set as other distribution</span></span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>    sample_mean1 <span class="ot">&lt;-</span> <span class="fu">gen_samp</span>(<span class="dv">59</span>, <span class="dv">179</span>, <span class="dv">7</span>)</span>
+<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Two-sided z-test</span></span>
+<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a>    diff1_act <span class="ot">&lt;-</span> <span class="dv">177</span> <span class="sc">-</span> <span class="dv">179</span></span>
+<span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a>    diff1 <span class="ot">&lt;-</span> <span class="dv">177</span> <span class="sc">-</span> sample_mean1</span>
+<span id="cb48-8"><a href="#cb48-8" aria-hidden="true" tabindex="-1"></a>    z_score1 <span class="ot">&lt;-</span> (diff1) <span class="sc">/</span> (sd <span class="sc">/</span> <span class="fu">sqrt</span>(n))</span>
+<span id="cb48-9"><a href="#cb48-9" aria-hidden="true" tabindex="-1"></a>    p_value1 <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">pnorm</span>(<span class="fu">abs</span>(z_score1)))</span>
+<span id="cb48-10"><a href="#cb48-10" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Keep only if sig</span></span>
+<span id="cb48-11"><a href="#cb48-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (p_value1 <span class="sc">&gt;</span> <span class="fl">0.05</span>) {</span>
+<span id="cb48-12"><a href="#cb48-12" aria-hidden="true" tabindex="-1"></a>        diff1 <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb48-13"><a href="#cb48-13" aria-hidden="true" tabindex="-1"></a>        p_value1 <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb48-14"><a href="#cb48-14" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb48-15"><a href="#cb48-15" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Set as other distribution</span></span>
+<span id="cb48-16"><a href="#cb48-16" aria-hidden="true" tabindex="-1"></a>    sample_mean2 <span class="ot">&lt;-</span> <span class="fu">gen_samp</span>(<span class="dv">59</span>, <span class="dv">165</span>, <span class="dv">7</span>)</span>
+<span id="cb48-17"><a href="#cb48-17" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Two-sided z-test</span></span>
+<span id="cb48-18"><a href="#cb48-18" aria-hidden="true" tabindex="-1"></a>    diff2_act <span class="ot">&lt;-</span> <span class="dv">177</span> <span class="sc">-</span> <span class="dv">165</span></span>
+<span id="cb48-19"><a href="#cb48-19" aria-hidden="true" tabindex="-1"></a>    diff2 <span class="ot">&lt;-</span> <span class="dv">177</span> <span class="sc">-</span> sample_mean2</span>
+<span id="cb48-20"><a href="#cb48-20" aria-hidden="true" tabindex="-1"></a>    z_score2 <span class="ot">&lt;-</span> (diff2) <span class="sc">/</span> (sd <span class="sc">/</span> <span class="fu">sqrt</span>(n))</span>
+<span id="cb48-21"><a href="#cb48-21" aria-hidden="true" tabindex="-1"></a>    p_value2 <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">pnorm</span>(<span class="fu">abs</span>(z_score2)))</span>
+<span id="cb48-22"><a href="#cb48-22" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Keep only if sig </span></span>
+<span id="cb48-23"><a href="#cb48-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (p_value2 <span class="sc">&gt;</span> <span class="fl">0.05</span>) {</span>
+<span id="cb48-24"><a href="#cb48-24" aria-hidden="true" tabindex="-1"></a>        diff2 <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb48-25"><a href="#cb48-25" aria-hidden="true" tabindex="-1"></a>        p_value2 <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb48-26"><a href="#cb48-26" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb48-27"><a href="#cb48-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="fu">data.frame</span>(<span class="at">diff1_act =</span> diff1_act, <span class="at">diff2_act =</span> diff2_act, <span class="at">diff1 =</span> diff1, <span class="at">p_value1 =</span> p_value1, <span class="at">diff2 =</span> diff2, <span class="at">p_value2 =</span> p_value2))</span>
+<span id="cb48-28"><a href="#cb48-28" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb48-29"><a href="#cb48-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb48-30"><a href="#cb48-30" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">1000</span>, <span class="cf">function</span>(x) <span class="fu">calculate_lit_exag</span>(<span class="dv">177</span>, <span class="dv">7</span>, <span class="dv">59</span>)))</span>
+<span id="cb48-31"><a href="#cb48-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb48-32"><a href="#cb48-32" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(summarytools<span class="sc">::</span><span class="fu">descr</span>(res))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 13%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 13%">
+<col style="width: 14%">
+<col style="width: 13%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">diff1</th>
+<th style="text-align: right;">diff1_act</th>
+<th style="text-align: right;">diff2</th>
+<th style="text-align: right;">diff2_act</th>
+<th style="text-align: right;">p_value1</th>
+<th style="text-align: right;">p_value2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Mean</td>
+<td style="text-align: right;">-2.5960586</td>
+<td style="text-align: right;">-2.0000000</td>
+<td style="text-align: right;">11.9385630</td>
+<td style="text-align: right;">1.20000e+01</td>
+<td style="text-align: right;">0.0122068</td>
+<td style="text-align: right;">0.00000e+00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Std.Dev</td>
+<td style="text-align: right;">0.5950159</td>
+<td style="text-align: right;">0.0000000</td>
+<td style="text-align: right;">0.9376159</td>
+<td style="text-align: right;">0.00000e+00</td>
+<td style="text-align: right;">0.0136084</td>
+<td style="text-align: right;">0.00000e+00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Min</td>
+<td style="text-align: right;">-5.6054898</td>
+<td style="text-align: right;">-2.0000000</td>
+<td style="text-align: right;">8.8605776</td>
+<td style="text-align: right;">1.20000e+01</td>
+<td style="text-align: right;">0.0000000</td>
+<td style="text-align: right;">0.00000e+00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Q1</td>
+<td style="text-align: right;">-2.9418821</td>
+<td style="text-align: right;">-2.0000000</td>
+<td style="text-align: right;">11.3138805</td>
+<td style="text-align: right;">1.20000e+01</td>
+<td style="text-align: right;">0.0012460</td>
+<td style="text-align: right;">0.00000e+00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Median</td>
+<td style="text-align: right;">-2.4810021</td>
+<td style="text-align: right;">-2.0000000</td>
+<td style="text-align: right;">11.9710376</td>
+<td style="text-align: right;">1.20000e+01</td>
+<td style="text-align: right;">0.0064806</td>
+<td style="text-align: right;">0.00000e+00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Q3</td>
+<td style="text-align: right;">-2.1282309</td>
+<td style="text-align: right;">-2.0000000</td>
+<td style="text-align: right;">12.5428566</td>
+<td style="text-align: right;">1.20000e+01</td>
+<td style="text-align: right;">0.0195267</td>
+<td style="text-align: right;">0.00000e+00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Max</td>
+<td style="text-align: right;">-1.7863230</td>
+<td style="text-align: right;">-2.0000000</td>
+<td style="text-align: right;">15.3500309</td>
+<td style="text-align: right;">1.20000e+01</td>
+<td style="text-align: right;">0.0499790</td>
+<td style="text-align: right;">0.00000e+00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">MAD</td>
+<td style="text-align: right;">0.5908600</td>
+<td style="text-align: right;">0.0000000</td>
+<td style="text-align: right;">0.9132814</td>
+<td style="text-align: right;">0.00000e+00</td>
+<td style="text-align: right;">0.0091195</td>
+<td style="text-align: right;">0.00000e+00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">IQR</td>
+<td style="text-align: right;">0.8117085</td>
+<td style="text-align: right;">0.0000000</td>
+<td style="text-align: right;">1.2284846</td>
+<td style="text-align: right;">0.00000e+00</td>
+<td style="text-align: right;">0.0182537</td>
+<td style="text-align: right;">0.00000e+00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CV</td>
+<td style="text-align: right;">-0.2291997</td>
+<td style="text-align: right;">0.0000000</td>
+<td style="text-align: right;">0.0785367</td>
+<td style="text-align: right;">0.00000e+00</td>
+<td style="text-align: right;">1.1148199</td>
+<td style="text-align: right;">NaN</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Skewness</td>
+<td style="text-align: right;">-0.9707618</td>
+<td style="text-align: right;">NaN</td>
+<td style="text-align: right;">-0.0056606</td>
+<td style="text-align: right;">NaN</td>
+<td style="text-align: right;">1.1180159</td>
+<td style="text-align: right;">NaN</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">SE.Skewness</td>
+<td style="text-align: right;">0.0997512</td>
+<td style="text-align: right;">0.0773438</td>
+<td style="text-align: right;">0.0773438</td>
+<td style="text-align: right;">7.73438e-02</td>
+<td style="text-align: right;">0.0997512</td>
+<td style="text-align: right;">7.73438e-02</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Kurtosis</td>
+<td style="text-align: right;">1.0379142</td>
+<td style="text-align: right;">NaN</td>
+<td style="text-align: right;">0.0503577</td>
+<td style="text-align: right;">NaN</td>
+<td style="text-align: right;">0.1277884</td>
+<td style="text-align: right;">NaN</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">N.Valid</td>
+<td style="text-align: right;">600.0000000</td>
+<td style="text-align: right;">1000.0000000</td>
+<td style="text-align: right;">1000.0000000</td>
+<td style="text-align: right;">1.00000e+03</td>
+<td style="text-align: right;">600.0000000</td>
+<td style="text-align: right;">1.00000e+03</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">N</td>
+<td style="text-align: right;">1000.0000000</td>
+<td style="text-align: right;">1000.0000000</td>
+<td style="text-align: right;">1000.0000000</td>
+<td style="text-align: right;">1.00000e+03</td>
+<td style="text-align: right;">1000.0000000</td>
+<td style="text-align: right;">1.00000e+03</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Pct.Valid</td>
+<td style="text-align: right;">60.0000000</td>
+<td style="text-align: right;">100.0000000</td>
+<td style="text-align: right;">100.0000000</td>
+<td style="text-align: right;">1.00000e+02</td>
+<td style="text-align: right;">60.0000000</td>
+<td style="text-align: right;">1.00000e+02</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>As we would have expected given the earlier work we are able to keep all of the results when testing against the further distribution though of course our estimates of the difference still vary but only about 60% of the results when testing against the closer distribution are retained. This is of course because we have more power to detect a difference when the distributions are further apart. But lets look at the exaggeration of the effect size specifically the ratio of the observed effect size to the actual effect size for diff1 our closer comparison we programed a mean difference of -2. However, we see that the data actually gives an average observed difference of -2.5960586. This makes sense as when we are testing against a closer distribution we have less power and therefore we are more likely to only detect the effect when it is exaggerated. But one more interesting thing to note is the variabilty of the exaggeration. We can see that the standard deviation of the observed difference is 0.5950159 which is about 1/4 the actual effect size! It’s clear that the average effeect is highly dependent on both our power and the actual effect size.</p>
+</section>
+</section>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

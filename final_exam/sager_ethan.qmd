@@ -1,0 +1,714 @@
+---
+title: "Final Exam (PPOL5102)"
+author: "Ethan Sager"
+date: "`r Sys.Date()`"
+format: 
+    html:
+        toc: true
+        toc-depth: 3
+        toc-location: left
+        code-fold: true
+        html-table-processing: none
+---
+
+```{r setup, include=FALSE}
+# Set up environment and packages
+if (!require("pacman")) {
+    install.packages("pacman")
+}
+
+pacman::p_load(
+    data.table,
+    broom,
+    ggplot2,
+    tidyverse,
+    knitr,
+    haven,
+    kableExtra,
+    moments,
+    ggtext,
+    ggdag,
+    rdpower,
+    rddensity
+)
+
+
+knitr::opts_chunk$set(echo = TRUE)
+
+set.seed(787939591)
+
+# Set some colors and nice theme for plots
+
+clrs <- RColorBrewer::brewer.pal(8, "Greens")
+
+
+theme_e <- function() {
+    theme_minimal(base_family = "sans") +
+        theme(
+            panel.grid.minor = element_blank(),
+            plot.background = element_rect(fill = "white", color = NA),
+            plot.title = element_text(face = "bold"),
+            axis.title = element_text(face = "italic"),
+            strip.text = element_text(face = "italic"),
+            strip.background = element_rect(fill = "grey80", color = NA),
+            legend.title = element_text(face = "bold")
+        )
+}
+
+theme_set(theme_e())
+
+```
+
+## Q1: Power
+
+![Power Q1](q1.png)
+
+In the figure above, write down the region that best corresponds to the power of the test. Note that the alternative hypothesis is less than (to the left of) the null hypothesis in this problem.
+
+Answer: 
+R1 is the region that best corresponds to the power of the test. This is the area under the alternative hypothesis distribution (the blue curve) that falls to the left of the critical value (the vertical line). This area represents the probability of correctly rejecting the null hypothesis when it is false, which is what power measures.
+
+## Q2: Power 
+
+![Power Q2](q2.png)
+
+There are two figures presented—the top and the bottom figure. In which figure does the test have higher power? Why? Note that the alternative hypotheses are less than (to the left of) the null hypotheses in this problem. Figures ARE to scale.
+
+Answer:
+The top figure has the higher power. This is becuase the mean value of the alternative hypothesis is further away from the mean value of the null hypothesis compared to the bottom figure. This means that there is less overlap between the two distributions in the top figure, leading to a larger area in the tail of the alternative hypothesis distribution that falls beyond the critical value set by the null hypothesis. This larger area corresponds to a higher probability of correctly rejecting the null hypothesis when it is false, which is what power measures.
+
+## Q3: Power and Significance (10 points) 
+The sampling distribution under the null hypothesis for some test statistic X is Normal, with a mean of 10 and standard deviation of 12. The two-sided test rejection regions are set at X > 33.5 and X < –13.5. What is the alpha value (or significance level) of the test? What is the power of the test?
+
+```{r}
+# Given parameters
+mu_null <- 10
+sd_null <- 12
+critical_value_upper <- 33.5
+critical_value_lower <- -13.5
+# Calculate alpha
+alpha_upper <- 1 - pnorm(critical_value_upper, mean = mu_null, sd = sd_null)
+alpha_lower <- pnorm(critical_value_lower, mean = mu_null, sd = sd_null)
+alpha <- alpha_upper + alpha_lower
+
+# We can round this and assume alpha is approximately 0.05
+
+```
+
+Answer:
+The alpha value of the test is approximately `r sprintf('%.3f', alpha)`. The power of the test of course depends on the true mean and sd under the alternative hypothesis. Since we were not given this we cannot calculate power.
+
+## Q4: Power and Significance (15 points) 
+
+LUCK labs hired a new scientist who is a genius. Now, every single treatment that they come up with is effective. As always, they continue to test all their treatments through rigorous randomized controlled trials, using 1000 volunteers split equally and accurately into treatment and control group in well-administered studies. As always, they test the null hypothesis that the new treatment is no better than a placebo. As always, following scientific consensus, they use a significance level determined by α =0.05 and publish a paper only if the p-value is less than α, claiming that the treatment is better than the placebo.
+
+(a) How could you determine what percentage of the experiments run by LUCK labs result in publications? (5 points)
+
+Answer:
+This means we are always in a situation where the null hypothesis is false (since every treatment is effective). Therefore, the percentage of experiments that result in publications is equal to the power of the tests being conducted. To determine this percentage, we would need to know the true effect size of the treatment, and the SD of the outcome variable. 
+
+(b) What percentage of the published papers will contain Type 1 errors? Type 2 errors? (5 points)
+
+Answer: 
+Since every treatment is effective, there will be no Type 1 errors (false positives) in the published papers. Therefore, the percentage of published papers containing Type 1 errors is 0%. Thus, there will be no Type 2 errors (false negatives) in the published papers either as in order to be published, the null hypothesis must be rejected. Therefore, the percentage of published papers containing Type 2 errors is also 0%.
+
+(c)	Suppose they increase the size of the sample that they test their treatments with. Will this change the fraction of experiments that result in a published paper? Will it change the share of published papers that contain Type 1 errors? (5 points)
+
+Yes this will change the fraction of experiments that result in a published paper. Increasing the sample size generally increases the power of a statistical test, making it more likely to detect a true effect. Therefore, with a larger sample size, a higher percentage of experiments will result in publications as we would expect more tests to reject the null hypothesis. However, increasing the sample size will not change the share of published papers that contain Type 1 errors, as this is already 0% since every treatment is effective and therefore we cannot have false positives in the published papers. 
+
+## Q5: Hypothesis testing. 
+
+H_0: Data follows a Normal(5,16) where 5 is the mean and 16 is the variance.
+H_a: Data follows a Normal(μ, 16) where μ ≠5
+You receive a dataset with 64 data points and a mean of 6.25.
+You set the significance level to α=0.05
+Remember that the variance of a sample mean is \frac{\sigma^2}{n}
+```{r}
+# Given parameters
+mu_null <- 5
+sigma2 <- 16
+n <- 64
+mu_sample <- 6.25
+alpha <- 0.05
+# Standard deviation of the sample mean
+sd_sample_mean <- sqrt(sigma2 / n)
+# Z-score calculation
+z_score <- (mu_sample - mu_null) / sd_sample_mean
+# Critical z-value for two-tailed test at alpha = 0.05
+critical_z <- qnorm(1 - alpha / 2)
+# P-value calculation
+p_value <- 2 * (1 - pnorm(abs(z_score)))
+```
+
+```{r}
+# To plot functions without data, specify range of x-axis
+base <- ggplot() +
+    xlim(mu_null - (sd_sample_mean * 5), mu_null + (sd_sample_mean * 5))
+
+base +
+    stat_function(
+        fun = dnorm,
+        args = list(mean = mu_null, sd = sd_sample_mean),
+        geom = "area",
+        fill = "#e5f5e0",
+        color = "grey80",
+        alpha = .6
+    ) +
+    stat_function(
+        fun = dnorm,
+        args = list(mean = mu_null, sd = sd_sample_mean),
+        geom = "area",
+        fill = "#a1d99b",
+        alpha = .6,
+        xlim = c(
+            mu_null - (sd_sample_mean * 5),
+            mu_null - critical_z * sd_sample_mean
+        )
+    ) +
+    stat_function(
+        fun = dnorm,
+        args = list(mean = mu_null, sd = sd_sample_mean),
+        geom = "area",
+        fill = "#a1d99b",
+        alpha = .6,
+        xlim = c(
+            mu_null + critical_z * sd_sample_mean,
+            mu_null + (sd_sample_mean * 5)
+        )
+    ) +
+    labs(
+        title = "Rejection Regions for Two-Tailed Test",
+        x = "Value",
+        y = "Density"
+    ) 
+
+```
+
+(b)	Decide whether or not to reject Ho in favor of Ha. (5 points)
+
+Answer: 
+We can pretty easily examine the rejection regions from the plot above and see the upper rejection region is `r round(mu_null + critical_z * sd_sample_mean, 2)` which means that 6.25 falls within it. The critical z-value for a two-tailed test at alpha = 0.05 is approximately ±1.96. The calculated z-score for our sample mean is found by 
+
+$$ 
+z = \frac{\bar{x} - \mu_0}{\sigma / \sqrt{n}} = \frac{6.25 - 5}{\sqrt{16} / \sqrt{64}} = \frac{1.25}{0.5} = 2.5
+$$
+
+This confirms our other check. Therefore, we reject the null hypothesis H0 in favor of the alternative hypothesis Ha.
+
+(c)	Find the p-value for these data and add it to the picture in (a) (5 points).
+
+Answer: 
+```{r}
+p_value <- 2 * (1 - pnorm(abs(z_score)))
+```
+The p-value for the calculated z-score of 2.5 is approximately `r round(p_value, 4)`. We plot this value on the figure below in dark green. 
+```{r}
+base +
+    stat_function(
+        fun = dnorm,
+        args = list(mean = mu_null, sd = sd_sample_mean),
+        geom = "area",
+        fill = "#e5f5e0",
+        color = "grey80",
+        alpha = .6
+    ) +
+    stat_function(
+        fun = dnorm,
+        args = list(mean = mu_null, sd = sd_sample_mean),
+        geom = "area",
+        fill = "#a1d99b",
+        alpha = .6,
+        xlim = c(
+            mu_null - (sd_sample_mean * 5),
+            mu_null - critical_z * sd_sample_mean
+        )
+    ) +
+    stat_function(
+        fun = dnorm,
+        args = list(mean = mu_null, sd = sd_sample_mean),
+        geom = "area",
+        fill = "#a1d99b",
+        alpha = .6,
+        xlim = c(
+            mu_null + critical_z * sd_sample_mean,
+            mu_null + (sd_sample_mean * 5)
+        )
+    ) +
+    stat_function(
+        fun = dnorm,
+        args = list(mean = mu_null, sd = sd_sample_mean),
+        geom = "area",
+        fill = "#31a354",
+        alpha = .6,
+        xlim = c(
+            mu_null + 2.5 * sd_sample_mean,
+            mu_null + (sd_sample_mean * 5)
+        )
+    ) +
+    labs(
+        title = "Rejection Regions for Two-Tailed Test with p-value",
+        x = "Value",
+        y = "Density"
+    ) 
+```
+
+## Q6: Omitted Variables (20 points). 
+
+(a)	The education department in India is trying to see whether a new intervention increases test scores. It tries out the new intervention in 50 schools that are randomly selected from 1000 schools and proposes to examine test scores in these 50 schools that were treated against the other 950 schools that were not. Do you think this is a valid design? (5 points)
+
+Answer: 
+Yes, this is a valid design. Randomly selecting 50 schools out of the 1000 schools helps to ensure that the treatment and control groups are comparable. This randomization removes any OVB.
+
+(b)	An initiative to bring more women into the workforce conducted an intervention that provided childcare to women between the ages of 25 and 35 for one year. They first ask for applications to the program from women who were not in the workforce, and received 1000 applications. They then selected 200 women randomly from the applications, assigned them to treatment, and tracked the 200 women in this treatment group with detailed data on how many weeks they worked during the year. They found that among the 200 women, the “weeks worked during the year” was 18. They therefore concluded that the intervention increased the weeks worked during the year by 18 weeks. Would you advise them that this is an appropriate design? If not, what would you advise them to change?
+
+Answer:
+No, this is not an appropriate design. The issue is that there is no control group to compare against. Without a control group, it is impossible to determine whether the increase in weeks worked is due to the childcare intervention or something else. To improve the design, I would advise them to randomly select the 200 women for treatment and use the remaining 800 women as a control group. This way, they can compare the weeks worked between the treatment and control groups to isolate the effect of the childcare intervention.
+
+(c)	A housing help program provides eviction protection for those in low-income housing. To evaluate their “Stop Eviction” program, they identified 1000 low-income households who had received eviction notices in 2022. Then, for 500 randomly selected households, they paid-off all dues so that they would not be evicted. They tracked all 1000 households and noticed that those who were randomly selected to not be evicted were more likely to have jobs. They presented these results to the housing authority, but the housing authority said that the greater jobs in the treatment group was not because of the program—but because people who were not evicted had fixed addresses, which allows them to access employment portals. Do you agree with the housing program that the greater number of jobs in the treatment group is not because of the Stop Eviction program?
+
+Answer:
+Given that assignment to eviction protection was randomized, we can assume that any differences in employment between treatment and control should represent a causal effect of not being evicted. As for what the housing authority is claiming this doesn't negate the impact of the treatment instead it identifies a plausible mechanism through which the treatment lead to more jobs. As long as we are confident that there is no reason to believe differntal impacts between treatment and control we should be able to attribute this job increase to the  Stop Eviction program.
+
+
+(d)	The Back to Work program provides job training to men between the ages of 50 and 60 who are currently out of work. They randomly selected 1000 men out of 2000 who were unemployed and provided the training. One year later they found that among the 1000 men who they provided the training to, 80% were employed with mean wages of $2000 per month. Among the men they did not provide the training to, 20% were employed with mean wages of $3000 per month. They conclude that because the program was randomized, they can conclude that training reduced wages by $1000. Do you agree? How would you evaluate this program? (Hint: What other outcome variables besides wages can you evaluate given the data?)
+
+Answer:
+No, I do not agree with the conclusion that training reduced wages by $1000. While the program was randomized, the analysis only considers wages among those who are employed, which introduces selection bias. The treatment group has a much higher employment rate (80% vs. 20%), which means that the wage comparison is not apples-to-apples. There is likely many things driving that 80/20 that is going to bias our estimate of the treatment effect. To properly evaluate the program, we should consider consumption given that wage would be only for those that are employed^[We could also simply set wages of unemployed to zero and then be able to compare total wages]. This would give a more comprehensive view of the program's impact.
+
+
+## Q7: Solving problems of evaluation by design choice and sample size 
+
+There are N workers in an industry. Create an (unobservable) ability score, uniformly distributed on [0,1]. Assign workers with ability greater than 0.5 to have masters’ degrees, and workers with ability less than 0.5 to have undergraduate degrees. Weekly wages are determined by the DGP equation $W = 1,000 + 500*ability + 500*masters_degree + error~N(0,300).
+
+```{r}
+# Set up function to make data
+make_dat <- function(n) {
+    data <- tibble(
+        id = 1:n,
+        ability = runif(n),
+        masters = ifelse(ability > .5, 1, 0),
+        wage = 1000 + 500 * ability + 500 * masters + rnorm(n, mean = 0, sd = 300),
+        wage_null = 1000 + 500 * ability + rnorm(n, mean = 0, sd = 300)
+    )
+    return(data)
+}
+
+test <- make_dat(1000)
+
+```
+
+(a)	Draw the true DAG. What is the true ATE of a masters degree? 
+
+Answer: Below is the DAG representing the relationships between ability, masters degree, and wage. The true ATE of a masters degree is \$250. As the ATE can be defined as the weighted average of ATT and ATU. Thus ATE
+$$
+\pi \times \text{ATT} + (1 - \pi) \times \text{ATU} = 0.5 * 500 + 0.5 * 0 = 250
+$$
+
+```{r}
+basic_dag <- dagify(
+    Y ~ X + Z,
+    X ~ Z,
+    exposure = "X",
+    outcome = "Y",
+    coords = list(
+        x = c(X = 1, Y = 3, Z = 2),
+        y = c(X = 1, Y = 1, Z = 2)
+    )
+)
+
+basic_dag_plot <- basic_dag %>%
+    tidy_dagitty() %>%
+    mutate(
+        var_type = case_when(
+            name == "X" ~ "Exposure",
+            name == "Y" ~ "Outcome",
+            str_detect(name, "Z") ~ "Confounder"
+        )
+    ) %>%
+    mutate(
+        var_label = case_match(
+            name,
+            "X" ~ "Masters Degree",
+            "Y" ~ "Wage",
+            "Z" ~ "Ability"
+        )
+    )
+
+# Took Andrew Heiss's plotting code from his ggdag documentation very nicely done https://www.andrewheiss.com/blog/2024/03/21/demystifying-ate-att-atu/
+ggplot(basic_dag_plot, aes(x = x, y = y, xend = xend, yend = yend)) +
+    geom_dag_edges() +
+    geom_dag_point(aes(color = var_type), size = 12) +
+    geom_richtext(
+        aes(label = name),
+        fontface = "bold",
+        color = "white",
+        fill = NA,
+        label.color = NA,
+        label.padding = grid::unit(c(3, 0, 0, 0), "pt")
+    ) +
+    geom_dag_text(
+        data = filter(basic_dag_plot, var_type != "Confounder"),
+        aes(label = var_label),
+        nudge_y = -0.25,
+        color = "black",
+        size = 11,
+        size.unit = "pt"
+    ) +
+    geom_dag_text(
+        data = filter(basic_dag_plot, var_type == "Confounder"),
+        aes(label = var_label),
+        nudge_y = 0.26,
+        color = "black",
+        size = 11,
+        size.unit = "pt"
+    ) +
+    scale_color_manual(values = clrs[c(5, 7, 8)], guide = "none") +
+    theme_dag()
+
+```
+
+(b)	In this data, what is the expected SDO? \$750. Write your reasoning below.
+
+Answer:
+The expected SDO is 750. This is because ability is a confounder that affects both the likelihood of having a masters degree and the wage. Since workers with higher ability are more likely to have a masters degree and also tend to have higher wages, failing to control for ability will lead to an overestimation of the effect of having a masters degree on wages. Specifically, the OLS estimate will capture both the direct effect of the masters degree and the indirect effect through ability. We can calculate the SDO as follows:
+
+$$
+ATE + E[Y^0 | T=1] - E[Y^0 | T=0] + (1 - \pi)(ATT - ATU) = 250 + 250 + 0.5 \times (500) = 750
+$$
+
+(c)	What would be the DGP for the null hypothesis of no effect of masters degrees? (Note that in reality there is an effect of the masters degree, so the alternative is true in this problem.)
+
+Answer:
+The DGP for the null hypothesis of no effect of masters degrees would be simply just droping the masters degree term from the original 
+
+DGP: Wages = 1000 + 500 * ability + error~N(0,300)
+
+(d)	Change the sample size for a regression of the effect of master’s degree on wages with N = 50, 100, 500, 1000. Simulate each step 2,000 times. Complete the table:
+```{r}
+#| fig-cap: "."
+#| filters:
+#| - parse-latex
+
+samps <- c(50, 100, 500, 1000)
+
+
+res <- lapply(samps, function(N) {
+    replicate(
+        2000,
+        {
+            dat <- make_dat(N)
+            model_null <- lm(wage_null ~ masters, data = dat)
+            model_alt <- lm(wage ~ masters, data = dat)
+            data.frame(
+                N = N,
+                estimate_null = coef(model_null)["masters"],
+                p_value_null = summary(model_null)$coefficients[
+                    "masters",
+                    "Pr(>|t|)"
+                ],
+                estimate_alt = coef(model_alt)["masters"],
+                p_value_alt = summary(model_alt)$coefficients[
+                    "masters",
+                    "Pr(>|t|)"
+                ]
+            )
+        },
+        simplify = FALSE
+    ) %>%
+        bind_rows()
+}) %>%
+    bind_rows()
+
+
+# Create the table of results
+results_summary <- res %>%
+    group_by(N) %>%
+    summarise(
+        # Assuming a 5% sig lvl
+        type_1_error = mean(p_value_null <= 0.05),
+        ate_alt = 250, # This is really just SDO
+        mean_alt = mean(estimate_alt),
+        mean_null = mean(estimate_null),
+        mean_bias = mean(estimate_alt) - 250
+    )
+
+results_summary %>%
+    knitr::kable(
+        caption = "Results from Regression Simulations Estimating Effect of Master's Degree on Wages",
+        col.names = c(
+            "Sample Size (N)",
+            "Type 1 Error Rate",
+            "True ATE",
+            "Mean Estimated $\\tau$ (Alt)",
+            "Mean Estimated $\\tau$ (Null)",
+            "Mean Bias"
+        ),
+        escape = FALSE,
+        digits = 3
+    ) %>%
+    kableExtra::kable_styling(bootstrap_options = c("striped", "hover"))
+```
+
+(e)	Now, a new program has randomly given free master’s degrees to half the workers with undergraduate degrees only. Wages are re-collected after everyone is back at work. There are no issues with takeup or missingness. The DGP has not changed. What regression equation can you estimate (and on which individuals) in the new data (or the new+old data) to identify the impact of a master’s degree? Write it below. Draw a DGP on the next page if that helps, and explain as much detail as you need to communicate your design to a totally naive person trying to understand it. Then fill the following table with the results from a regression simulation using this new information.
+
+Answer: 
+
+We can estimate the same regression equation as before, but now we can make a meaningful comparison between those who received the free master's degrees and those who did not among the group of workers who initially had undergraduate degrees. The regression equation would be:
+$$
+Wage = \alpha + \tau Masters + \epsilon
+$$
+
+But now \tau will represent the causal effect in this case ATT of obtaining a master's degree among those who initially had undergraduate degrees, as the assignment of the master's degree is random. But what does this actaully mean this means we can recover an estimand of interest (ATT) which is the average treatment effect on the treated, because now we can break our confounder if we look at the DAG above we see that ability has two pathways to wages through its direct effect and through its interaction with a masters degree. But now that we have randomly assigned those who would have not have had a masters in the original world we can see outside of the impact of your ability what is the effect of a masters degree for those would recieve irrepstive of thier innate ability. 
+```{r}
+#| fig-cap: "."
+#| filters:
+#| - parse-latex
+
+### Little hack for the header to print math see: https://github.com/quarto-dev/quarto-cli/issues/555#issuecomment-2095528353
+
+# Set up function to make data under null
+make_dat2 <- function(n) {
+    data <- tibble(
+        id = 1:n,
+        ability = runif(n),
+        undergrad = ifelse(ability <= .5, 1, 0),
+        coin = rbinom(n, 1, 0.5),
+        masters = ifelse(undergrad == 1, coin, 1),
+        wage = 1000 +
+            500 * ability +
+            500 * masters +
+            rnorm(n, mean = 0, sd = 300),
+        wage_null = 1000 + 500 * ability + rnorm(n, mean = 0, sd = 300)
+    )
+    return(data)
+}
+
+
+
+samps <- c(50, 100, 500, 1000)
+
+
+res <- lapply(samps, function(N) {
+    replicate(
+        2000,
+        {
+            dat <- make_dat2(N) %>%
+                filter(undergrad == 1)
+
+            model_null <- lm(wage_null ~ masters, data = dat)
+
+            model_alt <- lm(wage ~ masters, data = dat)
+            
+            data.frame(     
+                N = N,
+                realized_n = nrow(dat),
+                estimate_null = coef(model_null)["masters"],
+                p_value_null = summary(model_null)$coefficients[
+                    "masters",
+                    "Pr(>|t|)"
+                ],
+                estimate_alt = coef(model_alt)["masters"],
+                p_value_alt = summary(model_alt)$coefficients[
+                    "masters",
+                    "Pr(>|t|)"
+                ]
+            )
+        },
+        simplify = FALSE
+    ) %>%
+        bind_rows()
+}) %>%
+    bind_rows()
+
+
+# Create the table of results
+results_summary <- res %>%
+    group_by(N) %>%
+    summarise(
+        # Assuming a 5% sig lvl
+        type_1_error = mean(p_value_null <= 0.05),
+        ate_alt = 250, 
+        mean_alt = mean(estimate_alt),
+        mean_null = mean(estimate_null),
+        power_alt = 1 - mean(p_value_alt > 0.05)
+    )
+
+results_summary %>%
+    knitr::kable(
+        caption = "Results from Regression Simulations with Randomized Master's Degree Assignment for Undergraduates",
+        col.names = c(
+            "Sample Size (N)",
+            "Type 1 Error Rate",
+            "True ATE",
+            "Mean Estimated $\\tau$ (Alt)",
+            "Mean Estimated $\\tau$ (Null)",
+            "Power of Regression (Alt)"
+        ),
+        escape = FALSE,
+        digits = 3
+    ) %>%
+    kableExtra::kable_styling(bootstrap_options = c("striped", "hover"))
+
+```
+
+## Q8: Solving problems of evaluation by retrospective design choice (coding with real data, 15 points). 
+
+(a)	Plot testscores at endline against testscores at baseline, with a linear fit line. Put the result here.
+```{r}
+testscores <- haven::read_dta(
+    here::here("final_exam", "testscores.dta")
+) %>%
+    mutate(
+        tutoring = ifelse(
+            testscore0 <= quantile(testscore0, probs = 0.25),
+            1,
+            0
+        )
+    )
+
+ggplot(testscores, aes(x = testscore0, y = testscore1)) +
+    geom_point(alpha = 0.5) +
+    geom_smooth(method = "lm", formula = y ~ x, color = clrs[6]) +
+    labs(
+        title = "Endline Test Scores vs Baseline Test Scores",
+        x = "Baseline Test Scores",
+        y = "Endline Test Scores"
+    ) 
+```
+
+(b)	The school principal tells you the school implemented a summer intensive tutoring program for the 25% worst performing students at baseline, and they want to know the effect of the program on test scores at endline.
+
+First lets take a look at the data with a linear fit line for those above and below the 25th percentile cutoff. We first center the data so that the cutoff is now zero and then only keep those within -1 and 1 of the cut off as an intital dianogstic.
+
+```{r}
+cutoff <- quantile(testscores$testscore0, probs = 0.25)
+
+# center baseline and endline so the cutoff is 0 (useful for RD plots)
+testscores_cent <- testscores %>%
+    mutate(
+        testscore0 = testscore0 - cutoff,
+        testscore1 = testscore1 - cutoff
+    ) %>%
+    filter(
+        testscore0 >= -1,
+        testscore0 <= 1
+    )
+
+ggplot(
+    testscores_cent,
+    aes(x = testscore0, y = testscore1)
+) +
+    # raw points behind
+    geom_point(size = 0.6, alpha = 0.4, color = "grey40") +
+    # group-specific linear fits (behind binned points)
+    geom_smooth(
+        data = filter(testscores_cent, testscore0 <= 0),
+        method = "lm",
+        formula = y ~ x,
+        color = clrs[6],
+        se = TRUE
+    ) +
+    geom_smooth(
+        data = filter(testscores_cent, testscore0 > 0),
+        method = "lm",
+        formula = y ~ x,
+        color = clrs[8],
+        se = TRUE
+    ) +
+    geom_vline(xintercept = 0, linetype = "dashed", color = "black") +
+    labs(
+        x = "Entrance exam score",
+        y = "Exit exam score",
+        title = "Endline Test Scores vs Baseline Test Scores (25th pct cutoff centered)"
+    )
+    
+```
+
+From the intial plot above if anything the jump would point towards a negative effect of the tutoring program but lets answer the questions below. Also key to note that this plot is only for diagnostic purposes and not for estimation of the treatment effect as we have not controlled for polynomial terms of the running variable or thought deelply about bandwidth choice.
+
+(a)	Can you estimate the program effect with multiple regression? If yes, explain how; if no, explain why not.
+No we cannot estimate the program effect with multiple regression alone. This is because the treatment assignment (participation in the tutoring program) is not random; it is based on baseline test scores. Students with lower baseline scores are more likely to be in the treatment group, which introduces selection bias. Therefore, a simple regression of endline test scores on treatment status and baseline scores would not yield an unbiased estimate of the program effect.
+(b)	Can you estimate the program effect with an RCT? If yes, explain how; if no, explain why not.
+No since we have already implemented the program based on baseline test scores, we cannot retroactively turn this into a randomized controlled trial (RCT). An RCT requires random assignment to treatment and control groups, which is not the case here since the treatment was assigned based on performance.
+(c)	Can you estimate the program effect with a DID? If yes, explain how; if no, explain why not.
+We could maybe estimate the program effect with a DiD approach if the parallel trends assumption holds however this would be hard to justify here as the difference in how people at the top of the test distriubtion probably will not preform the same as those in the bottom part of the test distribution.  This is compounded by the fact that we only have two time periods which is going to make jusfication difficult. If this assumption does not hold, the DID estimate would be biased.
+(d)	Can you estimate the program effect with a RD? If yes, explain how; if no, explain why not.
+Yes, given that we have a running variable (baseline test scores) and a cutoff for treatment assignment (the 25th percentile), we can use RDD to estimate the program effect. By comparing students just below and just above the cutoff, we can isolate the LATE of the tutoring program on endline test scores, assuming that students near the cutoff are similar in all other respects.
+
+
+c.	A head teacher tells you the tutoring program was for the 50% worst performing students at baseline. You go back to the principal to get clarity, and they admit they do not remember what the cutoff for the program was and suggests that you figure it out with the data.
+
+(a) Create a simulation where you test all 100 different possible percentile cutoffs in the baseline tests scores for program participation and estimate the effect of the program using the method you said would work from the options in (b). You can limit the regression to a second-degree polynomial if you want. 
+```{r}
+pct <- seq(0.01, .99, by = 0.01)
+
+results <- lapply(pct, function(p) {
+    # Determine cutoff for this percentile
+    cutoff <- quantile(testscores$testscore0, probs = p)
+
+    # center baseline and endline so the cutoff is 0
+    testscores_cent <- testscores %>%
+        mutate(
+            testscore0 = testscore0 - cutoff,
+            testscore1 = testscore1 - cutoff,
+            tutoring = ifelse(testscore0 <= 0, 1, 0)
+        )
+
+    # Run RD with poly
+    model <- lm(
+        testscore1 ~ testscore0 +
+            I(testscore0^2) +
+            tutoring +
+            I(tutoring * testscore0) +
+            I(tutoring * testscore0^2),
+        data = testscores_cent
+    )
+
+    est <- coef(model)["tutoring"]
+    p_value <- summary(model)$coefficients["tutoring", "Pr(>|t|)"]
+    se <- summary(model)$coefficients["tutoring", "Std. Error"]
+
+    data.frame(
+        percentile = p,
+        estimate = est,
+        p_value = p_value,
+        se = se
+    )
+}) %>%
+    bind_rows()
+```
+
+(b)	Report the rejection rate for the null hypothesis in these 100 simulations (it should be a percent). 
+```{r}
+reject_rate <- mean(results$p_value <= 0.05) * 100
+
+# Plot estimates with 95% confidence intervals
+results %>%
+    ggplot2::ggplot(aes(x = percentile, y = estimate)) +
+    geom_hline(yintercept = 0, linetype = "dashed", color = "black") +
+    geom_errorbar(
+        aes(ymin = estimate - 1.96 * se, ymax = estimate + 1.96 * se),
+        width = 0.005,
+        color = clrs[6],
+        alpha = 0.6
+    ) +
+    geom_point(color = clrs[6], size = 2, alpha = 0.9) +
+    geom_vline(xintercept = 0.25, linetype = "dotted", color = "black") +
+    geom_vline(xintercept = 0.5, linetype = "dotted", color = "black") +
+    labs(
+        title = "Estimates of Tutoring Program Effect by Percentile Cutoff (with 95% CI)",
+        x = "Percentile Cutoff for Tutoring Program",
+        y = "Estimated Effect on Endline Test Scores"
+    )
+```
+
+In this case, the rejection rate of `r round(reject_rate, 2)`%
+
+(c)	Given that there is only one cutoff, you can safely assume that the null is true in 99 out of 100 of your simulations. How do you interpret the rejection rates you observed?
+
+Answer:
+First, we are not really testing for the cutoff; instead, we are testing for a significant discontinuity. Because of this, we cannot safely assume the null is true in 99 cases, as that is not what the test estimates. Thus it makes our interpration of the rejection rate difficult as in order to interpret and take the assumption for granted we must asumme one true *statisically sigfigant* discountuity but in reality we do not know if the null or alterantive is true at that cutoff if such a cutoff even exists. Therefore, we are predisposing a significant $\tau$ just because a cut point exists. There is actually some work being done in the government department at Georgetown, where they call this problem the Unknown Cut-point Regression Discontinuity, or UCRDD. Ben's thought is to get around the problem by iteratively — similar to what we did —estimating local regression for each potential cut-point and pulling out the ones that are significant, but this is p-hacking!^[No shade to Ben his application of it in kinked designs maybe make a little more sense] Not only are we prescribing a treatment effect, but we are also performing multiple tests and using the one that looks best. Even if this assumption holds, we also need to consider the implications of multiple testing which will artifically inflate our Type 1 errors. We could of course adjust using a Bonferroni correction ^[but our $\alpha$ would need to be quite small as its .05/99, though some cutpoints would still pass such as .05 .04 and .06] for this but that would not tell us if we found a real cut point or not instead that there is simply a large discounty at a given percentile.
+
+(d) Do you think you could figure out the cutoff from the data? Can you evaluate this program?
+
+No we could not figure out the cutoff from this data. The reason is that by testing multiple cutoffs and selecting the one that yields a significant result, we are essentially engaging in p-hacking worse how do we know which of the significant ones to pick should we only test 25 and 50 since the client mentioned it? Would we know if 25 or 50 was the true cutoff just because a significant effect negative happened to occur at 25 or report the null at 50? As such, we cannot reliably evaluate the impact of tutoring.

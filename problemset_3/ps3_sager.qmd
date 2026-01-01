@@ -1,0 +1,786 @@
+---
+title: "Problem Set 3 (PPOL5102)"
+author: "Ethan Sager"
+date: "`r Sys.Date()`"
+format: 
+    html:
+        toc: true
+        toc-depth: 3
+        toc-location: left
+        code-fold: true
+---
+
+```{r setup, include=FALSE}
+# Set up environment and packages
+if (!require("pacman")) {
+    install.packages("pacman")
+}
+
+pacman::p_load(
+    data.table,
+    broom,
+    ggplot2,
+    tidyverse,
+    knitr,
+    haven,
+    kableExtra,
+    moments,
+    ggdag
+)
+
+knitr::opts_chunk$set(echo = TRUE)
+
+set.seed(787939591)
+
+```
+
+## Problem 1: Solving Problems of Inference by Increasing Sample Size
+Part 1. (20 points) In this problem, you will analyze an educational intervention and explore how increasing sample size creates more credible estimates of treatment effects of interest. Create a [program] or function and use the [simulate] or map/lappy command for the following scenario:
+
+```{r}
+# a-c
+make_dat <- function(N = 3000) {
+    # a) Motivation ~ Uniform(-0.3, 0.3)
+    motiv <- runif(N, min = -0.3, max = 0.3)
+
+    # b) Likelihood to recieve intervention: 50%
+    intervention <- rbinom(N, size = 1, prob = .5)
+
+    # c) GPA scores at graduation, absent any intervention, will be equal to the student’s determination score plus an error term that is normally distributed with mean 3.0 and standard deviation 0.3.
+    gpa_null <- motiv + rnorm(N, mean = 3.0, sd = 0.3)
+
+    # d) Calculate the sampling distribution under the alternate hypothesis by assuming that the program has a direct effect of +0.1 points on the GPA at graduation.
+    gpa_alt <- motiv + (0.1 * intervention) + rnorm(N, mean = 3.0, sd = 0.3)
+
+    tibble::tibble(
+        id = seq_len(N),
+        motiv,
+        intervention = as.integer(intervention),
+        gpa_null,
+        gpa_alt
+    )
+}
+
+
+# Simulate sampling distributions of the treatment coefficient by NULL and ALTERNATE
+simulate_estimates <- function(N, sims = 1000) {
+    est_null <- numeric(sims)
+    est_alt <- numeric(sims)
+    for (i in seq_len(sims)) {
+        d <- make_dat(N) # uses make_dat() defined above
+        m1 <- lm(gpa_null ~ intervention, data = d)
+        m2 <- lm(gpa_alt ~ intervention, data = d)
+        est_null[i] <- broom::tidy(m1) %>%
+            dplyr::filter(term == "intervention") %>%
+            dplyr::pull(estimate)
+        est_alt[i] <- broom::tidy(m2) %>%
+            dplyr::filter(term == "intervention") %>%
+            dplyr::pull(estimate)
+    }
+    tibble::tibble(N = N, estimate_null = est_null, estimate_alt = est_alt)
+}
+
+sims1000 <- simulate_estimates(1000, sims = 1000)
+```
+
+### d. Calculate the sampling distribution under the NULL hypothesis by assuming that the program has a direct effect of zero on GPA scores at graduation.
+```{r null distribution}
+
+ggplot2::ggplot(sims1000, ggplot2::aes(x = estimate_null)) +
+    ggplot2::geom_histogram(bins = 30) +
+    ggplot2::ggtitle("Sampling dist. under NULL (N=1000)")
+
+```
+
+### Draw the corresponding DAGs for the NULL hypotheses.
+```{r}
+ggdag::dagify(
+    gpa ~ motiv
+) %>%
+    ggdag::ggdag() +
+    ggplot2::ggtitle("DAG for NULL Hypothesis")
+
+
+```
+
+### e. Calculate the sampling distribution under the ALTERNATE hypothesis by assuming that the program has a direct effect of +0.1 points on the GPA at graduation.
+```{r}
+sims1000 <- simulate_estimates(1000, sims = 1000)
+ggplot2::ggplot(sims1000, ggplot2::aes(x = estimate_alt)) +
+    ggplot2::geom_histogram(bins = 30) +
+    ggplot2::ggtitle("Sampling dist. under ALTERNATE (N=1000)")
+```
+
+
+```{r}
+# Build the data set
+samps <- c(25, 50, 100, 500, 1500, 3000)
+
+res <- lapply(samps, function(N) {
+    replicate(
+        1000,
+        {
+            dat <- make_dat(N)
+            model_null <- lm(gpa_null ~ intervention, data = dat)
+            model_alt <- lm(gpa_alt ~ intervention, data = dat)
+            data.frame(
+                N = N,
+                estimate_null = coef(model_null)["intervention"],
+                p_value_null = summary(model_null)$coefficients[
+                    "intervention",
+                    "Pr(>|t|)"
+                ],
+                estimate_alt = coef(model_alt)["intervention"],
+                p_value_alt = summary(model_alt)$coefficients[
+                    "intervention",
+                    "Pr(>|t|)"
+                ]
+            )
+        },
+        simplify = FALSE
+    ) %>%
+        bind_rows()
+}) %>%
+    bind_rows()
+
+# Create the table of results
+results_summary <- res %>%
+    group_by(N) %>%
+    summarise(
+        # Assuming a 5% sig lvl
+        type_1_error = mean(p_value_null <= 0.05),
+        type_2_error = mean(p_value_alt >= 0.05),
+        power = 1 - type_2_error, # Power is 1 - Type II error
+        # Share of negative estimates that are sig
+        prop_neg_alt = sum(estimate_alt < 0 & p_value_alt <= 0.05) /
+            sum(estimate_alt < 0),
+        power = 1 - type_2_error, # Power is 1 - Type II error
+        # Mean estimates
+        mean_alt = mean(estimate_alt),
+        mean_alt_sig = mean(estimate_alt[p_value_alt <= 0.05]),
+        ratio = mean_alt_sig / mean_alt
+    )
+```
+
+### f. Complete the following table of results for sample sizes 25, 50, 100, 500, 1500, and 3000, by simulating the study 1,000 times for each of these sample sizes.
+```{r}
+# Create the table of results
+results_summary %>%
+    kable() %>%
+    kable_styling(full_width = F)
+```
+
+
+### Part 2. 
+a. Interpret columns E, F and G of your table:
+
+In column E, we see that the type II error rate decreases as sample size increases, indicating that larger samples improve our ability to detect true effects. This makes sense given that when we Column F shows the power of the test, which increases with sample size, reflecting a higher likelihood of correctly rejecting the null hypothesis when it is false. Column G indicates the proportion of negative estimates that are statistically significant; as sample size grows, this proportion decreases, again highlighting the priscion that is gained by larger samples. 
+
+b. Graph the relationships between sample size (on the horizontal axis) and column G (on the vertical axis). Interpret the graph.
+```{r}
+ggplot(results_summary, aes(x = N, y = power)) +
+    geom_line() +
+    geom_point() +
+    scale_x_continuous(breaks = samps) +
+    labs(
+        title = "Relationship between Sample Size and Power",
+        x = "Sample Size (N)",
+        y = "Power"
+    )
+
+```
+
+c. Do the same for column J. Interpret the meaning of Column J.
+```{r}
+ggplot(results_summary, aes(x = N, y = ratio)) +
+    geom_line() +
+    geom_point() +
+    scale_x_continuous(breaks = samps) +
+    labs(
+        title = "Relationship between Sample Size and Ratio of Significant to Overall Mean Estimate",
+        x = "Sample Size (N)",
+        y = "Ratio"
+    )
+```
+
+Column J represents the ration between the significant to overall mean estimate. As sample size increases, the ratio approaches 1, indicating that the mean estimate of significant results becomes more representative of the overall mean estimate. This suggests that larger samples reduce the bias introduced by only considering significant findings. This again makes intuitive sense because as sample size increase the variation of our distribution approaches the true population parameter.
+
+d. What do these results in total tell you about the ability of regression to accurately estimate the effects of intervention programs?
+
+As we have seen repeatly in the course this problem demostrates hese results demonstrate that larger sample sizes enhance the reliability and accuracy of regression estimates for intervention effects. As sample size increases, the likelihood of committing Type II errors decreases, power increases, and the estimates derived from significant results become more representative of the true effect. This underscores the importance of adequate sample sizes in research design to ensure that findings are robust and generalizable.
+
+## Problem 2: Solving Problems of Identification by Randomizing Treatment Assignment
+
+```{r}
+make_dat2 <- function(N) {
+    # a) Motivation ~ Uniform(-0.3, 0.3)
+    motiv <- runif(N, min = -0.3, max = 0.3)
+
+    # b) Y0: GPA scores at graduation, absent any intervention
+    Y0 <- motiv + rnorm(N, mean = 3.0, sd = 0.3)
+
+    # c) Y1: GPA scores with intervention effect of +0.1
+    Y1 <- motiv + 0.1 + rnorm(N, mean = 3.0, sd = 0.3)
+
+    tibble::tibble(
+        id = seq_len(N),
+        motiv,
+        Y0,
+        Y1
+    )
+}
+```
+
+### d. Create a world with N=10 students. Generate a “Choice” realization, in which students choose treatment if they have a higher score there, and not otherwise. Calculate the ATE, the ATT, the ATU and the SDO in this world.
+```{r}
+set.seed(9879395)
+N <- 10
+dat_choice <- make_dat2(N) %>%
+    mutate(
+        choice = ifelse(Y1 > Y0, 1, 0),
+        observed_Y = ifelse(choice == 1, Y1, Y0),
+        tx = rbinom(N, size = 1, prob = 0.5),
+    )
+
+ATE_choice <- mean(dat_choice$Y1) - mean(dat_choice$Y0)
+ATT_choice <- mean((dat_choice$Y1 - dat_choice$Y0)[dat_choice$choice == 1])
+ATU_choice <- mean((dat_choice$Y1 - dat_choice$Y0)[dat_choice$choice == 0])
+SDO_choice <- mean(dat_choice$Y1[dat_choice$choice == 1]) - mean(dat_choice$Y0[dat_choice$choice == 0])
+
+ATE_rand <- mean(dat_choice$Y1) - mean(dat_choice$Y0)
+ATT_rand <- mean((dat_choice$Y1 - dat_choice$Y0)[dat_choice$tx == 1])
+ATU_rand <- mean((dat_choice$Y1 - dat_choice$Y0)[dat_choice$tx == 0])
+SDO_rand <- mean(dat_choice$Y1[dat_choice$tx == 1]) - mean(dat_choice$Y0[dat_choice$tx == 0])
+
+
+kableExtra::kable(data.frame(
+    ATE = ATE_choice,
+    ATT = ATT_choice,
+    ATU = ATU_choice,
+    SDO = SDO_choice
+)) %>%
+    kableExtra::kable_styling(full_width = F)
+```
+
+### e. For the same N=10 students, generate one possible “RCT” realization, in which a randomly selected 50% of the students take up the treatment. Calculate the ATE, the ATT, the ATU and the SDO in this world
+```{r}
+
+kableExtra::kable(data.frame(
+    ATE_rand = ATE_rand,
+    ATT_rand = ATT_rand,
+    ATU_rand = ATU_rand,
+    SDO_rand = SDO_rand
+)) %>%
+    kableExtra::kable_styling(full_width = F)
+
+```
+
+### f. Complete the rest of the following table of results for sample sizes N=25, N=50, N=100, N=500, N=1500, and N=3000, by creating a world of N students, calculating the ATE, ATT, ATU and SDO in the choice realization, and calculating the mean ATE, ATT, ATU and SDO over 800 different random RCTs, by re-allocating the treatment randomly in different ways 800 times. When re-allocating the treatment for a given sample size, you shouldn’t be redrawing Y0 and Y1 compared to the choice realization, simply changing the treatment allocation for each student.
+
+```{r}
+samps <- c(25, 50, 100, 500, 1500, 3000)
+
+res <- lapply(samps, function(N) {
+    dat <- make_dat2(N) %>%
+        mutate(
+            choice = ifelse(Y1 > Y0, 1, 0),
+            ATE_choice = mean(Y1) - mean(Y0),
+            ATT_choice = mean((Y1 - Y0)[choice == 1]),
+            ATU_choice = mean((Y1 - Y0)[choice == 0]),
+            SDO_choice = mean(Y1[choice == 1]) - mean(Y0[choice == 0])
+        )
+    res1 <- replicate(
+        800,
+        {
+            dat <- dat %>%
+                mutate(
+                    tx = rbinom(N, size = 1, prob = 0.5),
+                )
+            data.frame(
+                N = N,
+                ATE_rand = mean(dat$Y1) -
+                    mean(dat$Y0),
+                ATT_rand = mean((dat$Y1 - dat$Y0)[dat$tx == 1]),
+                ATU_rand = mean((dat$Y1 - dat$Y0)[dat$tx == 0]),
+                SDO_rand = mean(dat$Y1[dat$tx == 1]) - mean(dat$Y0[dat$tx == 0])
+            )
+        },
+        simplify = FALSE
+    ) %>%
+        bind_rows() %>%
+        summarise(
+            ATE_rand = mean(ATE_rand),
+            ATT_rand = mean(ATT_rand),
+            ATU_rand = mean(ATU_rand),
+            SDO_rand = mean(SDO_rand)
+        ) %>%
+        mutate(
+            N = N,
+            ATE_choice = dat$ATE_choice[1],
+            ATT_choice = dat$ATT_choice[1],
+            ATU_choice = dat$ATU_choice[1],
+            SDO_choice = dat$SDO_choice[1]
+        ) %>%
+        select(N, everything())
+}) %>%
+    bind_rows()
+
+kableExtra::kable(res) %>%
+    kableExtra::kable_styling(full_width = F)
+```
+
+### Part 2. (10 points) What do these results in total tell you about the ability of randomization to accurately estimate the effects of intervention programs? 
+As we would expect, randomization allows us to accurately estimate the ATE, using the SDO of our randomization as our estimand of the ATE. The results show that the estimates from the randomized control trials (RCTs) closely align with the ATE in the choice realizations, indicating that random assignment effectively mitigates selection bias i.e. in our case who makes the choice. This demonstrates the power of randomization in producing unbiased estimates of treatment effects.
+
+## Problem 3: Solving Problems of Identification by Using Differences-in-Differences Estimation
+
+```{r}
+make_did <- function(N, effect, world = "null") {
+    # Precompute motivation and related variables
+    motiv <- runif(N, min = -0.3, max = 0.3)
+    educ <- ifelse(motiv > 0, 1, 0)
+
+    # Create int_eff as a numeric vector depending on the world argument
+    if (world == "null") {
+        int_eff <- rep(0, N)
+    } else {
+        int_eff <- ifelse(motiv > 0, effect, 0)
+    }
+
+    year1 <- tibble(
+        # Make first period data
+        id = seq_len(N),
+        # Motivation ~ Uniform(-0.3, 0.3)
+        motiv = motiv,
+        # Time periods
+        time = 1,
+        # Take educ
+        educ = educ,
+        # assign effect
+        int_eff = int_eff,
+        # Test scores at time 1
+        gpa = motiv + rnorm(N, mean = 3.0, sd = 0.1)
+    )
+
+    year2 <- tibble(
+        # Make second period data
+        id = seq_len(N),
+        # Motivation ~ Uniform(-0.3, 0.3)
+        motiv = motiv,
+        # Time periods
+        time = 2,
+        # Effect
+        int_eff = int_eff,
+        # Take educ
+        educ = educ,
+        # Test scores at time 2
+        gpa = motiv + rnorm(N, mean = 3.0, sd = 0.1) + 0.2 + int_eff
+    )
+    # bind the two years
+    did <- rbind(year1, year2)
+    # bring back data frame
+    return(did)
+}
+
+
+```
+
+```{r}
+ggdag::dagify(
+    T ~ D,
+    GPA1 ~ D,
+    GPA2 ~ D,
+    # No arrow: GPA2 ~ T  (because null hypothesis: TE = 0)
+    labels = c(
+        D = "Determination",
+        T = "Treatment",
+        GPA1 = "Year 1 GPA",
+        GPA2 = "Year 2 GPA"
+    )
+) %>%
+    ggdag(., text = FALSE, use_labels = "label") +
+    theme_dag() +
+    ggplot2::ggtitle("DAG for ALT Hypothesis")
+```
+
+### g. Create an alternative world where everything is the same as above, but instead of having an effect of zero for everyone, the program has a direct effect of +0.05 points for students with a determination score greater than zero; and zero for other students.
+
+### i. Create a dataset in this world where N=25. Generate a cross-tabulation of treatment and year, to show how many treated and untreated students you have in years 1 and 2. Explain what it means for a student to be “treated” or “untreated” in year 1.
+```{r}
+# Assign data to n=25
+dat_alt <- make_did(N = 25, effect = 0.05, world = "alt")
+dat_null <- make_did(N = 25, effect = 0, world = "null")
+# Create cross-tabulation
+table(dat_alt$educ, dat_alt$time)
+
+```
+
+Treatment simply is a student choosing to take the educational program. In year 1, no students are treated because the program effect only applies in year 2. In year 2, students with a determination score greater than zero choose to take the program and are considered treated, while those with a determination score less than or equal to zero do not take the program and are considered untreated.
+
+### ii. What are the true ATE, ATT, ATU and SDO for this alternative hypothesis?
+
+Given that we have an effect of +0.05 for students with a determination score greater than zero and zero for others, we can calculate the true ATE, ATT, ATU, and SDO as follows:
+
+$$
+\begin{aligned}
+\text{ATE} &= 0.05 \times P(\text{educ}=1) + 0 \times P(\text{educ}=0) = 0.05 \times 0.5 = 0.025 \\
+\text{ATT} &= 0.05 \\
+\text{ATU} &= 0 \\
+\text{SDO} &= 0.025 + E[\text{GPA}\mid \text{educ}=1] - E[\text{GPA}\mid \text{educ}=0] + (1-\pi) \times 0.05
+\end{aligned}
+$$
+
+```{r}
+
+dat_alt %>%
+    filter(time == 2) %>%
+    mutate(
+        # Weighted average given treatment is only for educ == 1 and effect is contingent on educ
+        ATE_true = .05 / 2,
+        # All treated are assigned same treatment effects
+        ATT_true = .05,
+        # Untreated have no effect per DGP
+        ATU_true = 0,
+        # Difference is simply treat less control
+        SDO_true = ATE_true + .3 + (1 - 0.5) * .05,
+        N = nrow(.)
+    ) %>%
+    select(N, ATE_true, ATT_true, ATU_true, SDO_true) %>%
+    distinct() %>%
+    kableExtra::kable() %>%
+    kableExtra::kable_styling(full_width = F)
+
+
+```
+
+
+### h. Calculate the sampling distribution of the effect of the intervention on the second year GPA (measured by a standard linear regression of treatment on GPA, using only the second year observations for each student)
+
+```{r}
+sims_null <- replicate(
+    5000,
+    {
+        dat <- make_did(N = 25, effect = 0, world = "null") %>%
+            filter(time == 2)
+        model <- lm(gpa ~ educ, data = dat)
+        broom::tidy(model) %>%
+            filter(term == "educ") %>%
+            pull(estimate)
+    }
+)
+
+sims_null <- data.frame(estimate = sims_null)
+
+ggplot2::ggplot(sims_null, ggplot2::aes(x = estimate)) +
+    ggplot2::geom_histogram(bins = 40) +
+    ggplot2::geom_vline(xintercept = 0.30, color = "red", linetype = "dashed") +
+    ggplot2::ggtitle("Sampling dist. under NULL (N=25)")
+
+```
+
+```{r}
+sims_alt <- replicate(
+    5000,
+    {
+        dat <- make_did(N = 25, effect = 0.05, world = "alt") %>%
+            filter(time == 2)
+        model <- lm(gpa ~ educ, data = dat)
+        broom::tidy(model) %>%
+            filter(term == "educ") %>%
+            pull(estimate)
+    }
+)
+
+sims_alt <- data.frame(estimate = sims_alt)
+
+ggplot2::ggplot(sims_alt, ggplot2::aes(x = estimate)) +
+    ggplot2::geom_histogram(bins = 30) +
+    ggplot2::geom_vline(xintercept = 0.35, color = "red", linetype = "dashed") +
+    ggplot2::ggtitle("Sampling dist. under ALT (N=25)")
+
+```
+
+### Now we will do the same but using differences-in-differences estimation, using both years of data for each student.
+```{r}
+sims_did_null <- replicate(
+    5000,
+    {
+        dat <- make_did(N = 25, effect = 0, world = "null") %>%
+            mutate(post = ifelse(time == 2, 1, 0))
+        model <- lm(gpa ~ educ * post, data = dat)
+        broom::tidy(model) %>%
+            filter(term == "educ:post") %>%
+            pull(estimate)
+    }
+)
+
+sims_did_null <- data.frame(estimate = sims_did_null)
+
+ggplot2::ggplot(sims_did_null, ggplot2::aes(x = estimate)) +
+    ggplot2::geom_histogram(bins = 40) +
+    ggplot2::geom_vline(xintercept = 0.0, color = "red", linetype = "dashed") +
+    ggplot2::ggtitle("Sampling dist. under NULL (N=25)")
+
+
+```
+
+```{r}
+sims_did_alt <- replicate(
+    5000,
+    {
+        dat <- make_did(N = 25, effect = 0.05, world = "alt") %>%
+            mutate(post = ifelse(time == 2, 1, 0))
+        model <- lm(gpa ~ educ * post, data = dat)
+        broom::tidy(model) %>%
+            filter(term == "educ:post") %>%
+            pull(estimate)
+    }
+)
+
+sims_did_alt <- data.frame(estimate = sims_did_alt)
+
+ggplot2::ggplot(sims_did_alt, ggplot2::aes(x = estimate)) +
+    ggplot2::geom_histogram(bins = 40) +
+    ggplot2::geom_vline(xintercept = 0.05, color = "red", linetype = "dashed") +
+    ggplot2::ggtitle("Sampling dist. under ALT (N=25)")
+
+```
+
+### k.Complete the following table of results for sample sizes 25, 50, 100, 500, 1500 and 3000, by simulating both of these models (OLS and DiD) 5,000 times for each of these sample sizes 
+
+```{r}
+sample_sizes <- c(25, 50, 100, 500, 1500, 3000)
+
+run_ols_once <- function(N, effect = .05, world = c("null", "alt")) {
+    world <- match.arg(world)
+
+    dat <- make_did(N = N, effect = effect, world = world)
+
+    dat2 <- dat %>% filter(time == 2)
+
+    mod <- lm(gpa ~ educ, data = dat2)
+    s <- summary(mod)
+    beta <- coef(s)["educ", "Estimate"]
+    se <- coef(s)["educ", "Std. Error"]
+    pval <- coef(s)["educ", "Pr(>|t|)"]
+    c(beta = beta, se = se, pval = pval)
+}
+
+
+
+run_did_once <- function(N, effect = 0.05, world = c("null", "alt")) {
+    world <- match.arg(world)
+
+    dat <- make_did(N = N, effect = effect, world = world) %>%
+        mutate(post = ifelse(time == 2, 1, 0))
+
+    mod <- lm(gpa ~ educ * post, data = dat)
+    s <- summary(mod)
+
+    beta <- coef(s)["educ:post", "Estimate"]
+    se <- coef(s)["educ:post", "Std. Error"]
+    pval <- coef(s)["educ:post", "Pr(>|t|)"]
+
+    c(beta = beta, se = se, pval = pval)
+}
+
+
+run_sims_for_N <- function(N, sims = 5000) {
+    ols_null <- t(vapply(
+        seq_len(sims),
+        function(i) run_ols_once(N, world = "null"),
+        FUN.VALUE = c(beta = 0.0, se = 0.0, pval = 0.0)
+    ))
+
+    ols_alt <- t(vapply(
+        seq_len(sims),
+        function(i) run_ols_once(N, world = "alt"),
+        FUN.VALUE = c(beta = 0.0, se = 0.0, pval = 0.0)
+    ))
+
+    did_null <- t(vapply(
+        seq_len(sims),
+        function(i) run_did_once(N, world = "null"),
+        FUN.VALUE = c(beta = 0.0, se = 0.0, pval = 0.0)
+    ))
+
+    did_alt <- t(vapply(
+        seq_len(sims),
+        function(i) run_did_once(N, world = "alt"),
+        FUN.VALUE = c(beta = 0.0, se = 0.0, pval = 0.0)
+    ))
+
+    tibble(
+        N = N,
+        model = c("OLS_null", "OLS_alt", "DiD_null", "DiD_alt"),
+        mean_beta = c(
+            mean(ols_null[, "beta"]),
+            mean(ols_alt[, "beta"]),
+            mean(did_null[, "beta"]),
+            mean(did_alt[, "beta"])
+        ),
+        fail_reject_5pct = c(
+            mean(ols_null[, "pval"] > 0.05),
+            mean(ols_alt[, "pval"] > 0.05),
+            mean(did_null[, "pval"] > 0.05),
+            mean(did_alt[, "pval"] > 0.05)
+        ),
+        reject_5pct = c(
+            mean(ols_null[, "pval"] < 0.05),
+            mean(ols_alt[, "pval"] < 0.05),
+            mean(did_null[, "pval"] < 0.05),
+            mean(did_alt[, "pval"] < 0.05)
+        )
+    )
+}
+
+results_all <- lapply(sample_sizes, run_sims_for_N, sims = 5000)
+
+results_all <- bind_rows(results_all)
+
+results_all %>%
+    pivot_wider(
+        names_from = model,
+        values_from = c(mean_beta, fail_reject_5pct, reject_5pct)
+    ) %>%
+    mutate(
+        H1_true_ATT = .05,
+        H1_Power_DiD = 1 - fail_reject_5pct_DiD_alt
+    ) %>%
+    select(
+        N,
+        H1_true_ATT,
+        H0_Type_I_error_ols = reject_5pct_OLS_null,
+        H1_Mean_Beta_ols = mean_beta_OLS_alt,
+        H0_Type_I_error_DiD = reject_5pct_DiD_null,
+        H1_Mean_Beta_DiD = mean_beta_DiD_alt,
+        H1_Power_DiD
+    ) %>%
+    kableExtra::kable() %>%
+    kableExtra::kable_styling(full_width = F)
+
+```
+
+
+### Part 2. Interpret your results above. What do you notice between the true effect, OLS and the DiD? How does the model choice affect the results? How does the sample size affect the results?
+
+We can see that as the sample size increases the OLS converges towards the true SDO and the DiD converges towards the true ATT. This makes sense given that the DiD is estimating the ATT in this scenario where only treated units receive the treatment effect. Additionally, we can see that the Type I error rates for OLS is almost always 1 meaning that we will always reject the null even when we are in the null this is because of the confounder of motivation on education. In comparison the DiD type I under the null decreases as sample size increases, indicating that larger samples improve the reliability of our estimates, i.e. the ability to detect we are under the null which again makes sense that we are testing for ATT = 0 here and not ATE = 0. The power of the DiD model also increases with sample size, reflecting a higher likelihood of correctly rejecting the null hypothesis when it is false or testing ATT != 0. Overall, the choice of model significantly impacts the results becuase are estimands are two different results one the SDO and the other the ATT.
+
+## Problem 4: Applying Differences-in-Differences to the real world
+
+
+```{r}
+tibble(
+    year = c(2015, 2016, 2017),
+    treated = c(.05, .04, .03),
+    untreated = c(.07, .06, .05)
+) %>%
+    pivot_longer(
+        cols = c("treated", "untreated"),
+        names_to = "group",
+        values_to = "test_score"
+    ) %>%
+    ggplot(aes(x = year, y = test_score, color = group)) +
+    geom_line() +
+    geom_point() +
+    labs(
+        title = "Test Scores Over Time by School Group",
+        x = "Year",
+        y = "Average Test Score"
+    ) +
+    scale_x_continuous(breaks = c(2015, 2016, 2017)) +
+    theme_minimal()
+```
+
+The pretrends for both treated and untreated schools appear to be parallel from 2015 to 2016, suggesting that the parallel trends assumption may hold. However, this is just one of the assumptions we must make when applying the did estimate. Next we need to think about how the intervention was allocated and whether the baseline mental health outcomes had anything to do with the size of the school. It seems plausable that this also holds. Lastly given that schools are treated once we would be able to assume SUVTA. Given that all the assumptions appear to hold we can proceed with the did estimate. 
+
+```{r}
+tibble(
+    year = c(2014, 2015, 2016, 2017),
+    treated = c(.05, .08, .04, .05),
+    untreated = c(.07, .10, .06, .07)
+) %>%
+    pivot_longer(
+        cols = c("treated", "untreated"),
+        names_to = "group",
+        values_to = "test_score"
+    ) %>%
+    ggplot(aes(x = year, y = test_score, color = group)) +
+    geom_line() +
+    geom_point() +
+    labs(
+        title = "Test Scores Over Time by School Group",
+        x = "Year",
+        y = "Average Test Score"
+    ) +
+    scale_x_continuous(breaks = c(2014, 2015, 2016, 2017)) +
+    theme_minimal()
+
+```
+
+Once again the parallel trends assumption appears to hold, as both treated and untreated schools show similar trends from 2014 to 2016. However, as before, this is just one of the assumptions we must make when applying the did estimate. As long as the information is the same as before we can proceed with the did estimate. 
+
+
+```{r}
+tibble(
+    year = c(2014, 2015, 2016, 2017),
+    treated = c(.05, .06, .06, .07),
+    untreated = c(.08, .06, .06, .05)
+) %>%
+    pivot_longer(
+        cols = c("treated", "untreated"),
+        names_to = "group",
+        values_to = "test_score"
+    ) %>%
+    ggplot(aes(x = year, y = test_score, color = group)) +
+    geom_line() +
+    geom_point() +
+    labs(
+        title = "Test Scores Over Time by School Group",
+        x = "Year",
+        y = "Average Test Score"
+    ) +
+    scale_x_continuous(breaks = c(2015, 2016, 2017)) +
+    theme_minimal()
+
+```
+
+Now we see that not only do the treated and untreated schools not have parallel trends from 2014 to 2016, but the untreated schools actually show a decline in test scores while treated schools show an increase. This violates the parallel trends assumption, making the did estimate unreliable in this scenario. 
+
+### d. An NGO asks you to evaluate their intervention. They have collected data on 400 farmers and their fertilizer use for 8 years, from 2010-2018. These 400 farmers belong to 8 cooperatives, and in 4 cooperatives they put in place a new intervention in 2015. They provided vouchers for fertilizer use.
+
+We can't implement a differences-in-differences estimation without more information. Specifically, we would need data on fertilizer use for both treated and untreated cooperatives before and after the intervention in 2015 right now we only have information for 2010-2014.  Additionally, we would need to ensure that the parallel trends assumption holds for these cooperatives prior to the intervention. Without this information, we cannot accurately assess the impact of the NGO's intervention using a differences-in-differences approach. However, we can visualize the pre-intervention trends in fertilizer use for both treated and untreated cooperatives from 2010 to 2014 to assess whether the parallel trends assumption may hold.
+
+```{r}
+df <- tibble(
+    year = c(2010, 2011, 2012, 2013, 2014),
+    treated = c(14, 15, 16, 15, 15),
+    untreated = c(14, 14, 16, 15, 15)
+) %>%
+    pivot_longer(
+        cols = c("treated", "untreated"),
+        names_to = "group",
+        values_to = "fertilizer_use"
+    )
+
+df %>%
+    ggplot(aes(x = year, y = fertilizer_use, color = group)) +
+    geom_line() +
+    geom_point() +
+    labs(
+        title = "Fertilizer Use Over Time by Cooperative Group",
+        x = "Year",
+        y = "Average Fertilizer Use (in K)"
+    ) +
+    scale_x_continuous(breaks = c(2010, 2011, 2012, 2013, 2014)) +
+    theme_minimal()
+
+
+```
+
+It seems for the most part that the parallel trends assumption may hold as both treated and untreated cooperatives show similar trends from 2010 to 2014. Execpt 2011 seems like it might be a voliation of parrell trends. You could make the case that if we had data and not just means for all of the years we could test for the pretrend violation which is common in the lit. However, we would want to make sure that there is no anticipation effects or other confounding factors that could affect fertilizer use in these cooperatives since the trends seem to be reacting differently across both groups each year. If we can reasonably assume that the parallel trends assumption holds and there are no other confounding factors, we can proceed with the differences-in-differences estimation to evaluate the impact of the NGO's intervention on fertilizer use among farmers in the treated cooperatives.
+
+### f. The government of Itworks shares the following graph with the media, showing the how much their anti-poverty targeting program has benefited the poor. You are asked to make a brief comment in no more than one paragraph
+
+
+The graph seems to not provide credible evidence that the program improved incomes, because the treatment and control groups were already on different slopes before the intervention. However we would a couple clarfications first when is the intervention data taken before or after the intervention is taken place in 2015? This is important as we could be seeing the slope after intervention which would be we are actaully not violating parallel trends. Next if it was before then it seems like there was some anticpation effect to the program and after it was implemented we actaully reduce the year over year decrease in poverty. Lastly, given that there is such big differences in years between the cross sections it will be hard to assume there is no other confounders between the control and treatmeant. We would want to have more data collected in the intermedaite years and a way to confirm if the cohorts between treatment and control stay relaitvely consistent across the study period. 

@@ -1,0 +1,738 @@
+---
+title: "Problem Set 1 (PPOL5102)"
+author: "Ethan Sager"
+date: "`r Sys.Date()`"
+format: 
+    html:
+        toc: true
+        toc-depth: 3
+        toc-location: left
+        code-fold: true
+---
+
+```{r setup, include=FALSE}
+# Set up environment and packages
+if (!require("pacman")) {
+    install.packages("pacman")
+}
+
+pacman::p_load(data.table, broom, ggplot2, tidyverse, knitr)
+
+knitr::opts_chunk$set(echo = TRUE)
+
+set.seed(81198)
+
+```
+
+## Problem 1: Hypothesis Testing
+
+### 1.1: Contrasting frequentist and Bayesian approaches to statistical evidence.
+
+#### 1.1.1
+##### 1.1.1.a
+We are simply looking at the binomial distribution with parameters \(n = 5\) and \(p_0 = 0.1\). The probability mass function is given by:
+$$\left\{\binom{5}{k} p_0^k (1-p_0)^{5-k} : k = 0, 1, 2, 3, 4, 5\right\}$$
+Below is a table of the PMF, CDF, and upper tail probabilities for this distribution.
+
+```{r}
+# Solve for prop in sample
+prop <- 1 / 5 # 20%
+
+# Now we can test our H0: We are in World A (p = 0.1) 
+n <- 5
+p0 <- 0.1
+pmf <- dbinom(0:n, size = n, prob = p0)
+cdf <- sapply(0:n, function(k) choose(n, k) * p0^k * (1 - p0)^(n - k))
+upper_tail <- rev(cumsum(rev(pmf))) # P(X >= k)
+res = data.frame(k = 0:n, pmf = pmf, cdf = cdf, upper_tail = upper_tail)
+kable(res)
+```
+Now we can test our H0: We are in World A (p = 0.1). (The interesting part is that our E[X] = np = 5*0.1 = 0.5 which would be impossible to observe. But we can still see how our observation of 1 red balloon compares to the null distribution.)
+
+##### 1.1.1.b
+Our critical values will only be on one side as we can't have a lower tail critical value that is small enough to fall within our selected alpha. Then for the upper tail we simply look for any $k P(X \ge k) \le .05$. This leads us to construct our critical region at $k \ge 3$. 
+
+##### 1.1.1.c
+This leads us to not reject the null hypothesis as our observed value of 1 red balloon does not fall within our critical region of 3 or more red balloons. 
+
+##### 1.1.1.d
+We can simplify this with some R code:
+```{r, include=TRUE}
+binom.test(1, 5, p = 0.1, alternative = "greater", conf.level = 0.95)
+```
+This gives us a p-value of 0.4095 which is greater than our alpha of 0.05 so we again fail to reject the null hypothesis.
+
+#### 1.1.2
+We now do the same thing but with World B where \(p_0 = 0.2\). This now shifts our expected value to \(E[X] = np = 5*0.2 = 1\) which is exactly what we observed. Below is a table of the PMF, CDF, and upper tail probabilities for this distribution.
+```{r}
+# Solve for prop in sample
+prop <- 1 / 5 # 20%
+
+# Now we can test our H0: We are in World B (p = 0.2) 
+n <- 5
+p0 <- 0.2
+pmf <- dbinom(0:n, size = n, prob = p0)
+cdf <- sapply(0:n, function(k) choose(n, k) * p0^k * (1 - p0)^(n - k))
+upper_tail <- rev(cumsum(rev(pmf))) # P(X >= k)
+res = data.frame(k = 0:n, pmf = pmf, cdf = cdf, upper_tail = upper_tail)
+kable(res)
+```
+
+Our new critical region is now \(k \ge 4\) as this is the only value that has a probability less than or equal to 0.05. This leads us again to not reject the null hypothesis as our observed value of 1 red balloon does not fall within our critical region of 4 or more red balloons.
+```{r, include=TRUE}
+binom.test(1, 5, p = 0.2, alternative = "greater", conf.level = 0.95)
+```
+
+#### 1.1.3
+Now we will use a Bayesian approach to test our hypothesis. 
+```{r}
+# Prior probabilities for World A and World B (Given)
+prior_A <- 0.5
+prior_B <- 0.5
+
+# Likelihood for observing 1 red balloon out of 5
+likelihood_A <- dbinom(1, size = 5, prob = 0.1)
+likelihood_B <- dbinom(1, size = 5, prob = 0.2)
+
+# Posterior probabilities using Bayes' theorem
+posterior_A <- (likelihood_A * prior_A) / (likelihood_A * prior_A + likelihood_B * prior_B)
+posterior_B <- (likelihood_B * prior_B) / (likelihood_A * prior_A + likelihood_B * prior_B)
+
+# Display results
+kable(data.frame(World = c("A", "B"), Posterior_Probability = c(posterior_A, posterior_B)))
+```
+
+We can see that the posterior probability of being in World A is approximately 44% while the posterior probability of being in World B is approximately 55%. This means that based on our observation of 1 red balloon out of 5, we are more likely to be in World B than World A. This makes sense as our observation of 1 red balloon is exactly the expected value of World B.
+
+#### 1.1.4
+We will now use a Neyman-Pearson approach to test our hypothesis. We will set our null hypothesis as being in World A and our alternative hypothesis as being in World B. We will set our alpha level at 0.05. 
+
+##### 1.1.4.a
+We will first compute the Type-1 error for critical values that lead you to reject the null hypothesis at the 95% significance level. (But we should really already know this from above i.e our alpha level or in this case the sum of the probs within the critical region)
+
+```{r}
+n <- 5
+pmf_a <- dbinom(0:n, size = n, prob = 0.1)
+pmf_b <- dbinom(0:n, size = n, prob = 0.2)
+data.frame(k = 0:n, pmf_a = pmf_a, pmf_b = pmf_b)
+# Critical region is k >= 3
+type1_error <- sum(pmf_a[4:6]) # P(X >= 3 | World A)
+type1_error
+
+```
+This gives us a Type-1 error of `r type1_error` which is exactly the sig level of our test.
+
+##### 1.1.4.b
+Next we figure out the Type-2 error for the same critical values. This is simply the probability of failing to reject the null hypothesis when the alternative hypothesis is true.
+
+```{r}
+# Type-2 error is P(X < 3 | World B)
+type2_error <- sum(pmf_b[1:3]) # P(X < 3 | World B)
+```
+This gives us a Type-2 error of `r type2_error` which is the probability of failing to reject the null hypothesis when we are actually in World B. 
+
+##### 1.1.4.c
+
+Now we can compute the power of the test which is simply 1 - Type-2 error.
+```{r}
+power <- 1 - type2_error
+```
+
+This gives us a power of `r power` which is the probability of correctly rejecting the null hypothesis when we are actually in World B. As we would expect, the power is quite low given our small sample size and the fact that the two worlds are not that different from each other.
+##### 1.1.4.d
+Now we can think about how we could change the sample size and how this might change our parameters. If we increase the sample size, we would expect the power of the test to increase as well. This is because with a larger sample size, we would have more information to distinguish between the two worlds. We can also expect the Type-2 error to decrease as the sample size increases. 
+```{r}
+run_test_two_sided <- function(n, p0, p1, alpha = 0.05) {
+
+    k_vals <- 0:n
+
+    # PMFs
+    pmf0 <- dbinom(k_vals, size = n, prob = .1) # under H0
+    pmf1 <- dbinom(k_vals, size = n, prob = .2) # under H1
+
+    # Lower/upper tail under H0
+    lower_tail <- cumsum(pmf0)
+    upper_tail <- rev(cumsum(rev(pmf0)))
+
+    # Lower critical value
+    lower_candidates <- which(lower_tail <= alpha / 2)
+    lower_crit <- if (length(lower_candidates) == 0) NA else max(k_vals[lower_candidates])
+
+    # Upper critical value
+    upper_candidates <- which(upper_tail <= alpha / 2)
+    upper_crit <- if (length(upper_candidates) == 0) NA else min(k_vals[upper_candidates])
+
+    # Define rejection region
+    reject_region <- c()
+    if (!is.na(lower_crit)) reject_region <- c(reject_region, 0:lower_crit)
+    if (!is.na(upper_crit)) reject_region <- c(reject_region, upper_crit:n)
+
+    # Errors
+    type1_error <- sum(pmf0[k_vals %in% reject_region])
+    type2_error <- sum(pmf1[!(k_vals %in% reject_region)])
+    power <- 1 - type2_error
+
+    return(list(
+        n = n,
+        lower_crit = lower_crit,
+        upper_crit = upper_crit,
+        Type1_Error = type1_error,
+        Type2_Error = type2_error,
+        Power = power
+    ))
+}
+
+res <- data.frame()
+
+for (n in c(5, 10, 20, 2000)) {
+    res <- rbind(res, run_test_two_sided(n, 0.1, 0.2, 0.05))
+}
+
+# Create the table 
+kable(res)
+```
+
+##### 1.1.4.e
+Partly given the particulars of this problem that as the sample size increases, the power of the test increases and the Type-2 error decreases. The Type-1 error tends towards our alpha as it was constrained by the distribution only allowing integer values. 
+
+### 1.2: Conducting hypothesis testing against a binary null distribution.
+
+```{r}
+# Here are your random numbers: 32 Timestamp: 2025-09-06 23:26:36 UTC
+
+coin <- c("heads", "tails")
+
+coin_flips <- function(n, weights = c(0.5, 0.5)) {
+    # We will pull from the vector to simulate coin flips As the length is only 2 we must sample with replacement
+    res <- sample(coin, n, replace = TRUE, prob = weights)
+    # We only care about the count of heads
+    length(res[res == "heads"])
+}
+
+# Now we can do this 10,000 times
+freqs <- lapply(1:10000, function(x) coin_flips(32))
+
+# Bind the list so we can graph
+freqs <- as.data.frame(do.call(rbind, freqs))
+```
+
+#### 1.2.1
+
+##### 1.2.1.a
+Below we construct the distribution of heads for N = 32 flips of the fair coin across 10,000 simulated trials of the same study when H0 is true.
+```{r}
+ggplot(data = as.data.frame(freqs), aes(x = V1)) +
+    geom_bar(fill = "darkgrey", color = "white") +
+    labs(
+        title = "Distribution of Heads in 10,000 Trials of 32 flips (Fair Coin)",
+        x = "Number of Heads", y = "Frequency"
+    ) +
+    theme_minimal()
+```
+
+##### 1.2.1.b
+Now we do the samething but add in the critical values for a 95% confidence interval (the red dashed lines). 
+```{r}
+mean_freq <- mean(freqs$V1)
+sd_freq <- sd(freqs$V1)
+
+# Calculate critical values
+critical_values <- c(mean_freq - 1.96 * sd_freq, mean_freq + 1.96 * sd_freq)
+
+# Add back to baseplot
+ggplot(data = as.data.frame(freqs), aes(x = V1)) +
+  geom_bar(fill = "darkgrey", color = "white") +
+  labs(
+    title = "Distribution of Heads in 10,000 Trials",
+    x = "Number of Heads", y = "Frequency"
+  ) +
+  geom_vline(xintercept = critical_values[1], color = "red", linetype = "dashed") +
+  geom_vline(xintercept = critical_values[2], color = "red", linetype = "dashed") +
+  theme_minimal()
+
+
+```
+
+
+#### 1.2.2
+
+Here are your random numbers: 0\t0\t1\t0\t1 1\t0\t1\t0\t1 0\t0\t0\t0\t1 1\t0\t0\t1\t0 0\t1\t1\t1\t0 0\t1\t1\t1\t0 1\t0
+Timestamp: 2025-09-07 00:35:39 UTC
+
+##### 1.2.2.a
+Okay now we are interested in testing the null hypothesis that the coin flips heads with 50% likelihood.  That means we would expect 16 heads from this coin. We observed 15 heads out of 32 flips. We can see that this is not within our rejection region so we would fail to reject the null hypothesis. But we can also calculate the p-value for this observation.
+```{r}
+p_value <- binom.test(15, 32, 0.5, alternative = "two.sided")$p.value
+
+# Now we can do this 10,000 times
+simulate_coin_flips <- function(n, weights, trials = 10000) {
+    freqs <- lapply(1:trials, function(x) coin_flips(n, weights = weights))
+    freqs <- as.data.frame(do.call(rbind, freqs))
+    mean_freq <- mean(freqs$V1)
+    sd_freq <- sd(freqs$V1)
+    critical_values <- c(mean_freq - 1.96 * sd_freq, mean_freq + 1.96 * sd_freq)
+    # Test against null of fair coin given normal approx 
+    z_val <- (15 - mean_freq) / sd_freq
+    p_val <- 2 * pnorm(-abs(z_val)) # two-tailed
+    list(freqs = freqs, mean = mean_freq, sd = sd_freq, critical_values = critical_values, p_value = p_val)
+}
+
+# 40% biased coin
+results_40 <- simulate_coin_flips(32, weights = c(0.4, 0.6))
+# 55% biased coin
+results_55 <- simulate_coin_flips(32, weights = c(0.55, 0.45))
+
+p_value_40pct <- binom.test(15, 32, 0.4, alternative = "two.sided")$p.value
+p_value_55pct <- binom.test(15, 32, 0.55, alternative = "two.sided")$p.value
+```
+We would fail to reject the null hypothesis that the coin flips heads with 50% likelihood as our observed value of 15 heads does not fall within our critical region of 9 or fewer heads or 23 or more heads. This would give us a p-value of: `r p_value`.
+
+##### 1.2.2.b
+What if your null hypothesis was that the coin flips heads with 40% likelihood?  That means we would expect 12.8 or 13 heads from this coin. Again this would not be within the rejection region so we would fail to reject with a p-value of: `r p_value_40pct` or simulated p-val of `r results_40$p_value`. 
+```{r}
+ggplot(data = as.data.frame(results_40$freqs), aes(x = V1)) +
+    geom_bar(fill = "darkgrey", color = "white") +
+    labs(
+        title = "Distribution of Heads in 10,000 Trials of 32 flips of a 40% Biased Coin",
+        x = "Number of Heads", y = "Frequency"
+    ) +
+    geom_vline(xintercept = results_40$critical_values[1], color = "red", linetype = "dashed") +
+    geom_vline(xintercept = results_40$critical_values[2], color = "red", linetype = "dashed") +
+    theme_minimal()
+    
+```
+
+##### 1.2.2.c
+What if your null hypothesis was that the coin flips heads with 55% likelihood?  That means we would expect 17.6 or 18 heads from this coin. Again this would not be within the rejection region so we would fail to reject with a p-value of: `r p_value_55pct` or simulated p-val of `r results_55$p_value`.
+
+```{r}
+ggplot(data = as.data.frame(results_55$freqs), aes(x = V1)) +
+    geom_bar(fill = "darkgrey", color = "white") +
+    labs(
+        title = "Distribution of Heads in 10,000 Trials of 32 flips of a 55% Biased Coin",
+        x = "Number of Heads", y = "Frequency"
+    ) +
+    geom_vline(xintercept = results_55$critical_values[1], color = "red", linetype = "dashed") +
+    geom_vline(xintercept = results_55$critical_values[2], color = "red", linetype = "dashed") +
+    theme_minimal()
+    
+```
+
+#### 1.2.3
+```{r}
+p_values <- sapply(0:100, function(p) {
+    simulate_coin_flips(32, weights = c(p / 100, 1 - p / 100))$p_value
+})
+
+# Find the likelihoods where null is not rejected
+non_rejected <- which(p_values > 0.05)
+likelihoods <- (non_rejected - 1) # Since 0:100 corresponds to 0% to 100%
+
+# The confidence interval is the range of these likelihoods
+ci_lower <- min(likelihoods)
+ci_upper <- max(likelihoods)
+cat("Confidence interval: [", ci_lower, "%, ", ci_upper, "%]\n")
+```
+
+Now lets think about from the set of all possible likelihoods (0% to 100% in increments of 1%) which of these likelihoods would we fail to reject the null hypothesis at the 95% confidence level. This will give us a confidence interval for the likelihood of heads based on our observed value of 15 heads out of 32 flips. We can see that we have a confidence interval above which includes the null hypothesis of 50% likelihood of heads.
+
+
+#### 1.2.4
+
+```{r}
+
+res <- binom.test(15, 32, 15 / 32, alternative = "two.sided")$conf.int
+
+cat("Confidence interval: [", round(res[1], 3) * 100, "%, ", round(res[2], 3) * 100, "%]\n")
+
+```
+we see that our non-rejection region confidence interval from the 15 heads out of 32 flips above which is very similar to the confidence interval we calculated given all probabilites. Why is that the case well 15/32 = 0.46875 which is very close to 50% so we would expect the confidence intervals to be similar.
+
+### 1.3: Conducting hypothesis testing against a discrete null distribution.
+
+#### 1.3.1
+
+##### 1.3.1.a
+```{r}
+# a. Create a function
+# with parameter n that i. generates a dataframe of n people and their respective monthly claims (0, 1 or 2 according to the
+# probabilities outlined above) using sample ii. calculates and stores the sum of these claims
+
+# 1.3.1 a)
+generate_dat <- function(n) {
+    claims <- sample(0:2, n, replace = TRUE, prob = c(0.97, 0.02, 0.01)) %>%
+        as.data.frame() %>%
+        summarise(claims = sum(.))
+    return(claims)
+}
+
+months <- do.call(rbind, lapply(1:10000, function(x) generate_dat(100)))
+months$month <- 1:10000
+
+```
+
+##### 1.3.1.b
+We know have the below dataframe of 10,000 months and their respective claims.
+```{r}
+kable(head(months, 10))
+```
+
+#### 1.3.2
+##### 1.3.2.a
+So we want to think about what our average month is which should be just be the average of the 10,000 simulated months.  The null hypothesis would be that the number of claims in July 2023 is not significantly different from this average 
+##### 1.3.2.b
+```{r}
+# So we can go about this in two ways - simulation or normal approximation
+# First we can look at the distribution of claims across the 10,000 simulated months
+baseplot <- ggplot(data = as.data.frame(months), aes(x = claims)) +
+    geom_bar(fill = "darkgrey", color = "white") +
+    labs(
+        title = "Distribution of Claims in 10,000 Simulated Months",
+        x = "Number of Claims", y = "Frequency"
+    ) +
+    theme_minimal()
+baseplot
+```
+We can see that the distribution is roughly normal so we can use a normal approximation to find the critical values for a 95% confidence interval But below when we fit a normal distribution to the data we can see that it is not a perfect fit we have a bit of skewness. Which makes sense when we compare the difference in computed p-values below.
+```{r}
+# We can see that the distribution is roughly normal so we can use a normal approximation to find the critical values for a 95% confidence interval
+observed <- 8
+mean_freq <- mean(months$claims)
+sd_freq <- sd(months$claims)
+critical_values <- c(round(mean_freq + 1.96 * sd_freq, 0))
+# Little helper df for shading the critical region
+critical_df <- data.frame(xmin = round(critical_values[1], 0), xmax = 20, ymin = 0, ymax = 2000)
+norm_p <- pnorm(observed, mean = mean_freq, sd = sd_freq, lower.tail = FALSE)
+
+if (norm_p < 0.05) {
+    cat("Reject null hypothesis given normal approximation\n")
+} else {
+    cat("Fail to reject null hypothesis given normal approximation P-value: ", norm_p, "\n")
+}
+
+# Add back to baseplot
+baseplot +
+    geom_rect(data = critical_df, aes(
+        xmin = xmin, xmax = xmax, ymin = ymin,
+        ymax = ymax
+    ), inherit.aes = FALSE, alpha = 0.4, fill = "red") +
+    geom_bar(fill = "darkgrey", color = "white") +
+    geom_vline(
+        xintercept = round(critical_values[1], 0), color = "red", linetype = "dashed",
+        linewidth = 1
+    ) +
+    stat_function(
+        fun = function(x) {
+            dnorm(x, mean = mean_freq, sd = sd_freq) *
+                length(months$claims) * diff(range(months$claims)) / 20
+        }, # scaling factor
+        color = "black", linewidth = 1
+    ) +
+    theme_minimal()
+
+# This would lead us to fail to reject the null hypothesis as our observed value of 8 claims is less than our critical value of 9 claims. However we can see that our normal approximation is not perfect so we can also do this via simulation.
+# We can simply calculate the p-value as the proportion of months with claims greater than or equal to 8
+p_value <- mean(months$claims >= 8)
+
+# Now we can see our rejection region given simulation)
+# Simply all possible values of claims
+ks <- 0:max(months$claims)
+# Now do what we did to fine the p-val for each possible value of claims
+upper_tail_probs <- sapply(ks, function(k) mean(months$claims >= k))
+critical_k <- if (any(upper_tail_probs <= 0.05)) ks[which(upper_tail_probs <= 0.05)[1]] else NA
+
+if (p_value < 0.05) {
+    cat("Reject null hypothesis given simulation\n")
+} else {
+    cat("Fail to reject null hypothesis given simulation P-value: ", p_value, "\n")
+}
+
+```
+
+##### 1.3.2.c
+So we went about this in two ways - simulation and normal approximation. We see that given both methods we would fail to reject the null hypothesis that the number of claims in July 2023 is not significantly greater than the average month (it makes sense to only test one side as we are only concerned with whether the number of claims is significantly greater than the average month). We do of course have  slight difference in the p-values given the two methods but both are greater than our alpha of 0.05. P-values: Normal Approximation: `r norm_p`, Simulation: `r p_value`. This difference is due to the fact that the distribution of claims is not perfectly normal as we saw above. 
+
+#### 1.3.3
+Now we do the same thing but now we are testing if the number of claims 10 in August 2023 is significantly greater from the average month. 
+
+##### 1.3.3.a and b
+```{r}
+# Normal approximation
+p_norm <- pnorm(10, mean = mean_freq, sd = sd_freq, lower.tail = FALSE)
+type2_norm <- pnorm(critical_k, mean = 10, sd = sd_freq) # continuity correction
+power_norm <- 1 - type2_norm
+# Simulation approximation
+p_sim <- mean(months$claims >= 10)
+X_alt <- months$claims + (10 - mean(months$claims))
+type2_sim <- mean(X_alt < critical_k)
+power_sim <- 1 - type2_sim
+```
+
+#### 1.3.4
+
+We again see some difference in the p-values given the two methods but both are less than our alpha of 0.05. P-values: Normal Approximation: `r p_norm`, Simulation: `r p_sim`. This difference is again due to the fact that the distribution of claims is not perfectly normal as we saw above. We would reject the null hypothesis that the number of claims in August 2023 is not significantly greater than the average month. Meaning we have evidence to suggest fraud. But the strength of this evidence is different given the two methods. A normal approximation gives us a p-value of `r p_norm` while the simulation gives us a p-value of `r p_sim`. We can think of this p-values as our chances of being fired as this is the likilihood of seeing 10 or more claims in a month given the null hypothesis is true. If we take the more conservative p-value of `r max(p_norm, p_sim)` we can see that there is about a 2% chance of being fired given the null hypothesis is true. Or in plain english we have about a 2% chance of being fired because the private investigator will always find the truth so it will always just be the p-value under the null that we say its fraud when it's not. Then for the chances of losing our job we are thinking about the type-2 error of the test which in this case is `r type2_sim` meaning the probs that we say no fraud given that this value is actually fraudlent. With about a 30% chance that we would mistakenly say no fraud when it is actually fraudlent. Given the cost is so high for option two and we have strong evidence that the number of claims is significantly greater than the average month I would say we should say its fraudlent. 
+
+## Problem 2: The Value of Statistical Evidence
+
+### 2.1: Discussing the value of statistical evidence.
+A research study reports that an educational intervention increased test scores by 0.75 standard deviations (about 6 GRE points), with a p-value of 0.01. (20 points in total, 4 points for each question)
+
+#### 2.1.1
+The probability that the intervention actually increases test scores at all is quite high. Given the p-value of 0.01, we can say that there is strong evidence against the null hypothesis that the intervention has no effect on test scores. However, a p-value does not directly tell us the probability that the intervention is effective; it only tells us how likely we would be to observe such an effect if the null hypothesis were true. To estimate the probability that the intervention actually increases test scores, we would need to consider prior information about similar interventions and use Bayesian methods to update our beliefs based on the observed data. We can use some of the information that we were provided to do this. Fist however a couple key assumptions: 
+* We can have high or low prior that this effect is plausible 
+* As the problem currently stands we have no reason to believe the intervention would not be a reasonable one.
+
+Now to show this take two priors one that is very skeptical of the intervention and one that is more optimistic. We can then see how these priors affect our posterior beliefs about the effectiveness of the intervention given the observed data. 
+
+#### 2.1.2
+Again the p-value of 0.01 suggests strong evidence against the null hypothesis, but it does not directly provide the probability of the effect size being exactly 0.75 SDs. Instead it simply tells us something about the magnitude of difference between null and alternative distributions. Therefore it is actually almost certain that the effect is not perfectly .75 SD. 
+
+#### 2.1.3
+We should take this evidence as suggestive but not conclusive. A p-value of 0.01 indicates that the observed effect is unlikely to have occurred by chance if the null hypothesis were true. However, it does not provide information its replicability. Though a change of 6 GRE points is something that we could consider policy realivant. We would need to consider other factors such as the study design, sample size, and potential biases before drawing strong conclusions about the effectiveness of the intervention. 
+#### 2.1.4
+Yes of course our confidence in the result should be effected by this information. We would greatly reduce our prior of any effect given that the intervention seems like junk. This would shrink our posterior probability or in other words our belief that this actually had a effect given the data. So I would change my answer to q1 to say that the probability that the intervention actually increases test scores at all is quite low and our result is probably due to sampling varation.
+
+### 2.2: Simulating the replication crisis.
+
+#### 2.2.1
+```{r}
+# Replication crisis simulation
+
+# Set up function
+sim_study <- function(p_true = 0.05, effect_max = 0.1, alpha = 0.05) {
+    # Determine if true effect exists
+    true <- runif(1) < p_true
+    effect <- ifelse(true == 1, runif(1, 0, effect_max), 0)
+    # Sample size varies
+    n <- ceiling(runif(1, 100, 1000))
+    pass <- runif(n) + effect > 0.5
+    successes <- sum(pass)
+    failures <- n - successes
+    p_val <- binom.test(successes, n, p = 0.5)$p.value
+    significant <- p_val < alpha
+    return(c(true = as.numeric(true), significant = as.numeric(significant)))
+}
+
+# Set up helper function to run multiple sims and compute table
+run_sims <- function(p_true = 0.05, reps = 10000, alpha = 0.05) {
+    # Run sim rep times
+    sims <- replicate(reps, sim_study(p_true = p_true, alpha = alpha))
+    sims_df <- as.data.frame(t(sims)) # Transpose for easier handling
+
+    # Compute table
+    p_sig <- mean(sims_df$significant)
+    p_sig_given_true <- mean(sims_df$significant[sims_df$true == 1])
+    p_not_sig_given_not_true <- mean(!sims_df$significant[sims_df$true == 0])
+    p_not_sig_given_true <- mean(!sims_df$significant[sims_df$true == 1])
+    p_sig_given_not_true <- mean(sims_df$significant[sims_df$true == 0])
+    p_not_true_given_sig <- mean(!sims_df$true[sims_df$significant == 1])
+
+    data.frame(
+        alpha,
+        p_true = p_true,
+        p_sig,
+        p_sig_given_true,
+        p_not_sig_given_not_true,
+        p_not_sig_given_true,
+        p_sig_given_not_true,
+        p_not_true_given_sig
+    )
+}
+
+#
+priors <- c(0.05, 0.10, 0.25, 0.50, 0.95)
+results <- bind_rows(lapply(priors, run_sims))
+
+kable(results)
+
+```
+
+
+#### 2.2.2
+
+```{r}
+run_sims <- function(p_true = 0.05, reps = 10000, alpha = 0.05) {
+    # Run sim rep times
+    sims <- replicate(reps, sim_study(p_true = p_true, alpha = alpha))
+    sims_df <- as.data.frame(t(sims)) # Transpose for easier handling
+
+    # Compute table
+    p_sig <- mean(sims_df$significant)
+    p_sig_given_true <- mean(sims_df$significant[sims_df$true == 1])
+    p_not_sig_given_not_true <- mean(!sims_df$significant[sims_df$true == 0])
+    p_not_sig_given_true <- mean(!sims_df$significant[sims_df$true == 1])
+    p_sig_given_not_true <- mean(sims_df$significant[sims_df$true == 0])
+    p_not_true_given_sig <- mean(!sims_df$true[sims_df$significant == 1])
+
+    data.frame(
+        alpha,
+        p_true = p_true,
+        p_sig,
+        p_sig_given_true,
+        p_not_sig_given_not_true,
+        p_not_sig_given_true,
+        p_sig_given_not_true,
+        p_not_true_given_sig
+    )
+}
+
+
+priors <- c(.9999, .999, .99, 0.95, 0.90, .75, 0.50)
+results <- bind_rows(lapply(priors, function(p) run_sims(alpha = 1 - p)))
+kable(results)
+```
+
+From the two tables above we can see cleary that the choice of $\alpha$ dramatically shifts how trustworthy published “significant” findings are. With a very strict threshold $(\alpha = 0.001)$, only about 1 percent of studies came out significant, but when they did, they were far more likely to represent a real effect. By contrast, at the conventional cutoff of α = 0.05, roughly 7 percent of studies flagged significance, but a majority—about 60 percent—of these results were actually false positives. Now this make intutive sense but the other interesting aspect is how the "plausibility" of a given effect --in our model $P(\text{significant})$-- changes drastically $P(\text{not true} \mid \text{significant})$. In plain language, the more likely our true effects exists the less likely we are to have flase positives. This is why we should think hard about what theory we are testing before we test it and why or why not we think it to be plausible otherwise we are just fishing for significance.
+
+## Problem 3: Generalizing the Hypothesis-Testing Framework
+### 3.1: Conducting hypothesis testing in a continuous distribution.
+
+#### 3.1.1
+```{r}
+gen_samp <- function(n, mu, sd) {
+   draw <- rnorm(n, mean = mu, sd = sd)
+   return(mean(draw))
+}
+
+#test
+gen_samp(1000, 1, 1)
+
+```
+#### 3.1.2
+```{r}
+# 3.1.2.a
+# Here are your random numbers:
+# 59	
+# Timestamp: 2025-10-01 19:36:41 UTC
+sim <- lapply(1:10000, function(x) gen_samp(59, 177, 7))
+sim <- as.data.frame(do.call(rbind, sim))
+# Make two cols 
+colnames(sim) <- c("sim_men")
+sim$id <- 1:nrow(sim)
+# 3.1.2.b
+# Plot the distribution of your sampling distribution sim_men, and add vertical bars
+# to represent the critical values for a hypothesis test of 95% confidence
+
+ggplot(data = sim, aes(x = sim_men)) +
+    geom_histogram(binwidth = 0.5, fill = "darkgrey", color = "white") +
+    labs(
+        title = "Distribution of Sample Means (n=59, mu=177, sd=7)",
+        x = "Sample Mean", y = "Frequency"
+    ) +
+    theme_minimal() +
+    geom_vline(xintercept = 177 + c(-1.96, 1.96) * (7 / sqrt(59)), color = "red", linetype = "dashed")
+```
+
+#### 3.1.3
+```{r}
+res <- gen_samp(59, 179, 7)
+ 
+```
+
+#### 3.1.4
+```{r}
+# 3.1.4.
+# Calculate the p-value for your observed value of 180 we already know that it is above our critical value so we will reject the null hypothesis
+z_score <- (res - 177) / (7 / sqrt(59))
+p_value <- 2 * (1 - pnorm(abs(z_score)))
+p_value
+
+```
+
+Given the p-value of `r p_value`, we would fail to reject the null hypothesis that the average height of  `r res` comes from our null distribution with mean 177 and standard deviation 7. This is because the p-value is greater than our alpha level of 0.05.
+
+#### 3.1.5
+```{r}
+# Helper function
+calculate_test <- function(mu, sd, n) {
+    # Set as other distribution
+    sample_mean <- gen_samp(59, 179, 7)
+    # Two-sided z-test
+    z_score <- (sample_mean - mu) / (sd / sqrt(n))
+    p_value <- 2 * (1 - pnorm(abs(z_score)))
+    return(p_value)
+}
+
+# Run this process 1,000 times
+res <- lapply(1:1000, function(x) calculate_test(177, 7, 59))
+
+res <- as.data.frame(do.call(rbind, res))
+res <- rename(res, p_value = V1) %>%
+    mutate(significant = p_value < 0.05)
+
+table(res$significant)
+
+```
+The power of our test is `r mean(res$significant)`, meaning that we would correctly reject the null hypothesis about 61% of the time when it is actually false. This is because we are testing against a distribution that is quite close so our power is lower than it would be with a further distribution.
+
+#### 3.1.6
+```{r}
+# Once by hand 
+res <- gen_samp(59, 165, 7)
+z_score <- (res - 177) / (7 / sqrt(59))
+p_value <- 2 * (1 - pnorm(abs(z_score)))
+p_value
+
+# Helper function
+calculate_test <- function(mu, sd, n) {
+    # Set as other distribution
+    sample_mean <- gen_samp(59, 165, 7)
+    # Two-sided z-test
+    z_score <- (sample_mean - mu) / (sd / sqrt(n))
+    p_value <- 2 * (1 - pnorm(abs(z_score)))
+    return(p_value)
+}
+
+# Run this process 1,000 times
+res <- lapply(1:1000, function(x) calculate_test(177, 7, 59))
+
+res <- as.data.frame(do.call(rbind, res))
+
+res <- rename(res, p_value = V1) %>%
+    mutate(significant = p_value < 0.05)
+
+table(res$significant)
+```
+
+Unsurprisingly the power of our test is much higher at `r mean(res$significant)` when testing against a distribution that is further away. This makes sense as it is easier to distinguish between the two distributions when they are further apart. We reject our null hypothesis both within our simulation and by hand as our p-value of `r p_value` is less than our alpha level of 0.05.
+
+
+#### 3.1.7
+
+First lets 
+```{r}
+# Helper function
+calculate_lit_exag <- function(mu, sd, n) {
+    # Set as other distribution
+    sample_mean1 <- gen_samp(59, 179, 7)
+    # Two-sided z-test
+    diff1_act <- 177 - 179
+    diff1 <- 177 - sample_mean1
+    z_score1 <- (diff1) / (sd / sqrt(n))
+    p_value1 <- 2 * (1 - pnorm(abs(z_score1)))
+    # Keep only if sig
+    if (p_value1 > 0.05) {
+        diff1 <- NA
+        p_value1 <- NA
+    }
+    # Set as other distribution
+    sample_mean2 <- gen_samp(59, 165, 7)
+    # Two-sided z-test
+    diff2_act <- 177 - 165
+    diff2 <- 177 - sample_mean2
+    z_score2 <- (diff2) / (sd / sqrt(n))
+    p_value2 <- 2 * (1 - pnorm(abs(z_score2)))
+    # Keep only if sig 
+    if (p_value2 > 0.05) {
+        diff2 <- NA
+        p_value2 <- NA
+    }
+    return(data.frame(diff1_act = diff1_act, diff2_act = diff2_act, diff1 = diff1, p_value1 = p_value1, diff2 = diff2, p_value2 = p_value2))
+}
+
+res <- do.call(rbind, lapply(1:1000, function(x) calculate_lit_exag(177, 7, 59)))
+
+kable(summarytools::descr(res))
+```
+
+As we would have expected given the earlier work we are able to keep all of the results when testing against the further distribution though of course our estimates of the difference still vary but only about 60% of the results when testing against the closer distribution are retained. This is of course because we have more power to detect a difference when the distributions are further apart. But lets look at the exaggeration of the effect size specifically the ratio of the observed effect size to the actual effect size for diff1 our closer comparison we programed a mean difference of `r mean(res$diff1_act, na.rm = TRUE)`. However, we see that the data actually gives an average observed difference of `r mean(res$diff1, na.rm = TRUE)`. This makes sense as when we are testing against a closer distribution we have less power and therefore we are more likely to only detect the effect when it is exaggerated. But one more interesting thing to note is the variabilty of the exaggeration. We can see that the standard deviation of the observed difference is `r sd(res$diff1, na.rm = TRUE)` which is about 1/4 the actual effect size! It's clear that the average effeect is highly dependent on both our power and the actual effect size. 
